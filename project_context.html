@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Trivia Arena — מסמך אפיון והקשר לפרויקט (Agent Context)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rubik', 'Assistant', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.09) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
+    }
+    .blueprint-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(51, 65, 85, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.25) 1px, transparent 1px);
+    }
+    code.tag {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background-color: #0b1120;
+      color: #7dd3fc;
+      border: 1px solid #1e293b;
+      padding: 0.125rem 0.45rem;
+      border-radius: 0.375rem;
+      font-size: 0.815rem;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="blueprint-grid min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Prominent Top Action Bar (Excluded when copying clean raw HTML specification) -->
+  <div id="topActionBar" class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-sky-500/30 shadow-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span>קובץ מקור עבור הסוכן: <code class="tag">project-context.html</code></span>
+      </div>
+      <button id="copyHtmlBtn" onclick="copyCleanHtml()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition-all cursor-pointer active:scale-95">
+        <svg id="copyIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+        </svg>
+        <span id="copyBtnText">העתק קוד HTML גולמי</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Specification Container -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- 1. Header -->
+    <header class="bg-[#1e293b]/95 backdrop-blur-md border border-[#334155] rounded-2xl p-6 sm:p-8 mb-8 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-l from-sky-400 via-cyan-300 to-indigo-500"></div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold mb-3">
+        ANTIGRAVITY AGENT CONTEXT BLUEPRINT • V3.0 (4 GAME MODES)
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+        Family Trivia Arena — מסמך אפיון והקשר לפרויקט (Agent Context)
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base mt-2.5 font-medium">
+        עדכון אחרון: דצמבר 2026 | סטטוס: ארכיטקטורה מאושרת (כולל 4 מצבי משחק)
+      </p>
+    </header>
+
+    <!-- 2. Vision & Locked Tech Stack -->
+    <section class="bg-[#1e293b]/90 border border-[#334155] rounded-2xl p-6 sm:p-7 mb-6 shadow-lg">
+      <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-700/80">
+        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 font-bold text-sm border border-sky-500/30">01</span>
+        <h2 class="text-xl font-bold text-[#38bdf8]">חזון וסטאק טכנולוגי נעול</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Frontend -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-sky-400 font-bold text-sm">📱 פלטפורמת לקוח</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30" dir="ltr">Angular 21</span>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            <code class="tag">Angular 21</code> (Zoneless Change Detection, Signals, Standalone Components) + <code class="tag">Tailwind CSS</code> + <strong>PWA</strong>, ממשק עברית מלאה (<code class="tag">dir="rtl"</code>), מותאם מובייל וילדים, עם הקראת שאלות קולית דרך <code class="tag">Web Speech API</code> ואפקטים קוליים דרך <code class="tag">Web Audio API</code>.
+          </p>
+        </div>
+
+        <!-- Backend -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-sky-400 font-bold text-sm">⚙️ צד שרת</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30" dir="ltr">.NET 9</span>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            <code class="tag">.NET 9 (ASP.NET Core Web API)</code> במימוש <strong>OOP ו-SOLID מלא</strong> (<span class="text-white font-medium">Server Authority</span> — בדיקת תשובות, ניקוד, טיימרים, והפעלת יכולות בשרת).
+          </p>
+        </div>
+
+        <!-- Database & Realtime -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-sky-400 font-bold text-sm">🗄️ מסד נתונים ותקשורת חיה</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" dir="ltr">Supabase</span>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            <code class="tag">Supabase</code> (PostgreSQL, Auth, <code class="tag">Realtime Postgres Changes</code> + <code class="tag">Realtime Broadcast</code> לתנועה מהירה במפה).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Four Game Modes -->
+    <section class="bg-[#1e293b]/90 border border-[#334155] rounded-2xl p-6 sm:p-7 mb-6 shadow-lg">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-5 pb-3 border-b border-slate-700/80">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 font-bold text-sm border border-sky-500/30">02</span>
+          <h2 class="text-xl font-bold text-[#38bdf8]">ארבעת מצבי המשחק (Game Modes)</h2>
+        </div>
+        <span class="text-xs text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/30">Dynamic Strategy Loading</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        <!-- Territories -->
+        <div class="bg-slate-900/85 border border-emerald-500/35 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" dir="ltr">Territories</span>
+              <span class="text-xl">🗺️</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">כיבוש הטריטוריות</h3>
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+              תחרות על מפת משבצות. שאלות מותאמות גיל (טקסט, אימוג'י והקראה קולית לילדים). ניסיון כיבוש של משבצת יריבה מזניק <strong>דו-קרב מהירות חי (1 נגד 1)</strong>, כולל מגן זמני על משבצת שנכבשה ומשבצות בונוס.
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-400 font-mono" dir="ltr">
+            Strategy: TerritoriesStrategy
+          </div>
+        </div>
+
+        <!-- Bomb -->
+        <div class="bg-slate-900/85 border border-amber-500/35 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30" dir="ltr">Bomb</span>
+              <span class="text-xl">💣</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">מרוץ הפצצה המתקתקת</h3>
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+              נטרול פצצה באמצעות חידות טריוויה יצירתיות ומשימות פעולה משפחתיות (פנטומימה/ציור מהיר). רצף תשובות מעביר את הפצצה ליריבה, ובסוף סבב מתקיים <strong>דו-קרב בזק (ראשון ל-3 תשובות)</strong> לגניבת שניות.
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-400 font-mono" dir="ltr">
+            Strategy: TickingBombStrategy
+          </div>
+        </div>
+
+        <!-- Monsters -->
+        <div class="bg-slate-900/85 border border-purple-500/35 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30" dir="ltr">Monsters</span>
+              <span class="text-xl">👾</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">קרב המפלצות</h3>
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+              תשובות נכונות מעניקות בחירת שיקוי אסטרטגי (התקפה, מגן או ריפוי) לשדרוג מפלצת קבוצתית. בנקודות מפתח נפתחת <strong>זירת דו-קרב</strong> מיני-משחקי זיכרון וזריזות שמכפילים נזק.
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-400 font-mono" dir="ltr">
+            Strategy: MonsterBattleStrategy
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured 4th Mode: Map Race (2v2 Action Arena) -->
+      <div class="bg-gradient-to-l from-slate-900 via-slate-900/95 to-sky-950/40 border-2 border-sky-500/50 rounded-xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" dir="ltr">Map Race (2v2 Action Arena)</span>
+            <h3 class="text-lg font-bold text-white">מרוץ הנקודות והיכולות — 2v2 Action Arena ⚡</h3>
+          </div>
+          <span class="text-xs font-mono text-sky-400" dir="ltr">Strategy: MapRaceStrategy</span>
+        </div>
+
+        <p class="text-slate-200 text-sm leading-relaxed mb-4">
+          משחק פעולה בזמן אמת ל-<strong>2 קבוצות של 2 שחקנים (2v2)</strong> על גבי מפה דו-ממדית. לכל קבוצה נקודות יעד עם טיימר ספירה לאחור (כיבוש מוסיף זמן לשאר הנקודות; איפוס טיימר גורם לנקודה לברוח למיקום חדש; בסיום נפתחת נקודת גמר מרכזית <code class="tag">Final Showdown</code>).
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3.5">
+            <strong class="text-sky-400 block mb-1.5">⚡ יכולות במפה (Power-ups &amp; Targeted Debuffs):</strong>
+            <ul class="text-slate-300 space-y-1">
+              <li>• <strong>חיזוק עצמי:</strong> הגברת מהירות (Speed Boost) ומגן (Shield).</li>
+              <li>• <strong>יכולות נגד ממוקדות (לחיצה על שחקן יריב):</strong> הקפאה (Freeze), האטה (Slow), בלבול מקשים (<code class="tag">Reverse Controls</code>), מלכודת דבק סמויה, והחלפת מיקום (<code class="tag">Swap</code>).</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3.5">
+            <strong class="text-emerald-400 block mb-1.5">🤝 שיתוף פעולה, התאמת גיל וגמר אלופים:</strong>
+            <ul class="text-slate-300 space-y-1">
+              <li>• <strong>מכניקות 2v2:</strong> הפשרת חבר מוקפא בנגיעה (<code class="tag">Rescue Touch</code>) ונקודת "מנעול כפול" (<code class="tag">Double Lock</code>) הדורשת עמידה של שני השחקנים יחד.</li>
+              <li>• <strong>הגדרה אופציונלית בלובי (<code class="tag">enable_age_capture_challenges</code>):</strong> הפעלה/כיבוי של מיני-אתגרי בזק מותאמי גיל בעת כיבוש נקודה (אקשן טהור או משולב טריוויה).</li>
+              <li>• <strong>דו-קרב גמר פנימי (<code class="tag">Champion Intra-Team Duel</code>):</strong> מיד לאחר שקבוצה מנצחת במרוץ, נפתח דו-קרב 1 נגד 1 בין שני שחקני הקבוצה המנצחת להכתרת האלוף הבלעדי!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Database Schema -->
+    <section class="bg-[#1e293b]/90 border border-[#334155] rounded-2xl p-6 sm:p-7 mb-6 shadow-lg">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-5 pb-3 border-b border-slate-700/80">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 font-bold text-sm border border-sky-500/30">03</span>
+          <h2 class="text-xl font-bold text-[#38bdf8]">סכמת מסד נתונים (Supabase / PostgreSQL)</h2>
+        </div>
+        <span class="text-xs text-slate-300 bg-slate-900 px-3 py-1 rounded-lg border border-slate-700">RLS Enabled • Service Role Only for Answers</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-700/80">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-950/95 text-sky-400 text-xs uppercase tracking-wider border-b border-slate-700">
+              <th class="py-3.5 px-4 font-semibold w-36">טבלה</th>
+              <th class="py-3.5 px-4 font-semibold">עמודות וטיפוסים</th>
+              <th class="py-3.5 px-4 font-semibold w-1/3">אחריות ואבטחת מידע (RLS)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-900/50 text-sm">
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-4 px-4 align-top font-bold"><code class="tag text-sky-300 font-semibold">rooms</code></td>
+              <td class="py-4 px-4 align-top leading-relaxed">
+                <div class="flex flex-wrap gap-1.5">
+                  <code class="tag">id (uuid PK)</code>
+                  <code class="tag">code (varchar Unique)</code>
+                  <code class="tag">game_mode (enum: territories, bomb, monsters, map_race)</code>
+                  <code class="tag">status (enum: lobby, active, duel, champion_duel, finished)</code>
+                  <code class="tag">settings_payload (jsonb)</code>
+                  <code class="tag">state_payload (jsonb)</code>
+                  <code class="tag">created_at (timestamptz)</code>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-top text-slate-300 text-xs sm:text-sm leading-relaxed">
+                <code class="tag">settings_payload</code> שומר הגדרות חדר כגון <code class="tag">enable_age_capture_challenges</code>; <code class="tag">state_payload</code> מחזיק את מצב המשחק הדינמי.
+              </td>
+            </tr>
+
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-4 px-4 align-top font-bold"><code class="tag text-sky-300 font-semibold">teams</code></td>
+              <td class="py-4 px-4 align-top">
+                <div class="flex flex-wrap gap-1.5">
+                  <code class="tag">id (uuid PK)</code>
+                  <code class="tag">room_id (FK)</code>
+                  <code class="tag">name (varchar)</code>
+                  <code class="tag">color (varchar)</code>
+                  <code class="tag">score (int)</code>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-top text-slate-300 text-xs sm:text-sm leading-relaxed">
+                מייצג את הקבוצות בחדר (2 קבוצות של 2 שחקנים במצב <code class="tag">map_race</code>, או 2–4 קבוצות בשאר המצבים).
+              </td>
+            </tr>
+
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-4 px-4 align-top font-bold"><code class="tag text-sky-300 font-semibold">players</code></td>
+              <td class="py-4 px-4 align-top">
+                <div class="flex flex-wrap gap-1.5">
+                  <code class="tag">id (uuid PK)</code>
+                  <code class="tag">room_id (FK)</code>
+                  <code class="tag">team_id (FK nullable)</code>
+                  <code class="tag">nickname (varchar)</code>
+                  <code class="tag">age_group (enum: kids, teens, adults)</code>
+                  <code class="tag">is_host (bool)</code>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-top text-slate-300 text-xs sm:text-sm leading-relaxed">
+                <code class="tag">age_group</code> קובע את רמת השאלה/האתגר ואת הפעלת הקראת ה-TTS לילדים צעירים.
+              </td>
+            </tr>
+
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-4 px-4 align-top font-bold"><code class="tag text-sky-300 font-semibold">questions</code></td>
+              <td class="py-4 px-4 align-top">
+                <div class="flex flex-wrap gap-1.5">
+                  <code class="tag">id (uuid PK)</code>
+                  <code class="tag">age_group (enum)</code>
+                  <code class="tag">type (enum: text, emoji, action)</code>
+                  <code class="tag">prompt (text)</code>
+                  <code class="tag">options (jsonb)</code>
+                  <code class="tag">correct_answer (varchar)</code>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-top text-slate-300 text-xs sm:text-sm leading-relaxed">
+                <span class="text-rose-400 font-semibold">חסום ב-RLS + Column-Level Security</span> לקריאת <code class="tag">correct_answer</code> מ-<code class="tag">anon</code>/<code class="tag">authenticated</code>; נגיש ל-Service Role של השרת בלבד.
+              </td>
+            </tr>
+
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-4 px-4 align-top font-bold"><code class="tag text-sky-300 font-semibold">round_turns</code></td>
+              <td class="py-4 px-4 align-top">
+                <div class="flex flex-wrap gap-1.5">
+                  <code class="tag">id (uuid PK)</code>
+                  <code class="tag">room_id (FK)</code>
+                  <code class="tag">question_id (FK nullable)</code>
+                  <code class="tag">is_duel (bool)</code>
+                  <code class="tag">challenger_id (FK)</code>
+                  <code class="tag">opponent_id (FK nullable)</code>
+                  <code class="tag">winner_team_id (FK nullable)</code>
+                  <code class="tag">winner_player_id (FK nullable)</code>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-top text-slate-300 text-xs sm:text-sm leading-relaxed">
+                תיעוד תורות, דו-קרב קבוצתי ו-<code class="tag">winner_player_id</code> עבור תוצאות <code class="tag">Champion Duel</code>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Server Architecture (OOP & SOLID — .NET 9) -->
+    <section class="bg-[#1e293b]/90 border border-[#334155] rounded-2xl p-6 sm:p-7 mb-6 shadow-lg">
+      <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-700/80">
+        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 font-bold text-sm border border-sky-500/30">04</span>
+        <h2 class="text-xl font-bold text-[#38bdf8]">ארכיטקטורת צד שרת (OOP &amp; SOLID — .NET 9)</h2>
+      </div>
+
+      <div class="space-y-3.5">
+        <!-- SRP -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 font-mono text-xs font-bold border border-sky-500/30 shrink-0 w-fit" dir="ltr">SRP</span>
+          <div class="text-sm text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Single Responsibility — הפרדת שירותים ממוקדים:</strong>
+            הפרדה ל-<code class="tag">RoomManager</code>, <code class="tag">QuestionDispatcher</code>, <code class="tag">AnswerEvaluator</code>, <code class="tag">AbilityEvaluator</code> (אימות יכולות והתנגשויות במפה), ו-<code class="tag">StateBroadcaster</code>.
+          </div>
+        </div>
+
+        <!-- OCP -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 font-mono text-xs font-bold border border-sky-500/30 shrink-0 w-fit" dir="ltr">OCP</span>
+          <div class="text-sm text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Open/Closed — Strategy Pattern:</strong>
+            ממשק <code class="tag">IGameModeStrategy</code> הממומש על ידי 4 מחלקות: <code class="tag">TerritoriesStrategy</code>, <code class="tag">TickingBombStrategy</code>, <code class="tag">MonsterBattleStrategy</code>, ו-<code class="tag">MapRaceStrategy</code>.
+          </div>
+        </div>
+
+        <!-- LSP -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 font-mono text-xs font-bold border border-sky-500/30 shrink-0 w-fit" dir="ltr">LSP</span>
+          <div class="text-sm text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Liskov Substitution — חוזי מעבר אחידים:</strong>
+            כל אסטרטגיה מחזירה <code class="tag">TurnTransitionResult</code> / <code class="tag">ActionTransitionResult</code> אחיד, כך ש-<code class="tag">GameOrchestrator</code> פועל ללא משפטי <code class="tag">if/switch</code> על <code class="tag">game_mode</code>.
+          </div>
+        </div>
+
+        <!-- ISP -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 font-mono text-xs font-bold border border-sky-500/30 shrink-0 w-fit" dir="ltr">ISP</span>
+          <div class="text-sm text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Interface Segregation — ממשקים צרים ליכולות ספציפיות:</strong>
+            <code class="tag">IDuelTriggerable</code>, <code class="tag">ITimeSensitive</code>, <code class="tag">IRealtimePositionSyncable</code> (לניהול מיקומים וטווחי פגיעה במרוץ המפה), ו-<code class="tag">IChampionDuelable</code> (למעבר לדו-קרב פנימי בין חברי הקבוצה המנצחת).
+          </div>
+        </div>
+
+        <!-- DIP -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 font-mono text-xs font-bold border border-sky-500/30 shrink-0 w-fit" dir="ltr">DIP</span>
+          <div class="text-sm text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Dependency Inversion — היפוך תלויות:</strong>
+            הזרקת תלויות מלאה דרך Constructor Injection מול הפשטות (<code class="tag">IRoomRepository</code>, <code class="tag">IQuestionRepository</code>, <code class="tag">IRealtimeSync</code>).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Antigravity Agent Rules -->
+    <section class="bg-[#1e293b]/90 border border-sky-500/45 rounded-2xl p-6 sm:p-7 shadow-lg">
+      <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-700/80">
+        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-300 font-bold text-sm border border-sky-400/40">05</span>
+        <h2 class="text-xl font-bold text-[#38bdf8]">הנחיות עבודה לסוכן (Antigravity Agent Rules)</h2>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-300 list-disc list-inside marker:text-sky-400 leading-relaxed">
+        <li>היצמדות מלאה לסכמת הטבלאות ולחוזי <code class="tag">SOLID</code> של <code class="tag">.NET 9</code> ו-<code class="tag">Angular 21</code> המוגדרים במסמך זה.</li>
+        <li>שמירה על <strong>Server Authority</strong>: אין חישוב ניקוד, ניהול טיימרים או פגיעת יכולות בצד הלקוח, ואין חשיפה של <code class="tag">correct_answer</code>.</li>
+        <li>שימוש ב-<code class="tag">Supabase Anonymous Auth</code> לכניסה מהירה של ילדים עם סשן <code class="tag">authenticated</code> JWT אמיתי ומדיניות RLS מלאה.</li>
+        <li>ניהול טיימרים (<code class="tag">ITimeSensitive</code>) בשרת בלבד באמצעות <code class="tag">BackgroundService</code> + <code class="tag">PeriodicTimer</code>, עם שמירת <code class="tag">expires_at_utc</code> ב-<code class="tag">state_payload</code> לתצוגה חלקה במובייל.</li>
+        <li>שימוש ב-<code class="tag">Supabase Realtime Broadcast</code> לתנועה רציפה מהירה במצב <code class="tag">map_race</code>, לצד <code class="tag">Postgres Changes</code> לעדכוני מצב חדר ודו-קרב (ואימות פגיעות/כיבוש ב-<code class="tag">.NET 9</code> בלבד).</li>
+        <li>התאמת <strong>Mobile-First PWA</strong> מלאה (<code class="tag">100dvh</code>, <code class="tag">touch-action: manipulation</code>, כפתורי <code class="tag">&gt;= 56px</code> ושחרור מנוע אודיו בלחיצת כניסה).</li>
+        <li>עדכון קבצי <code class="tag">project_context.html</code> ו-<code class="tag">docs/erd.md</code> בכל שינוי ארכיטקטוני או שינוי סכמה עתידי.</li>
+      </ul>
+    </section>
+
+  </div>
+
+  <script>
+    function copyCleanHtml() {
+      // Clone document to remove the interactive copy bar so the copied file is clean specification HTML
+      const clonedDoc = document.documentElement.cloneNode(true);
+      const actionBar = clonedDoc.querySelector('#topActionBar');
+      if (actionBar) {
+        actionBar.remove();
+      }
+      const cleanSource = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+
+      const textArea = document.createElement('textarea');
+      textArea.value = cleanSource;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('copyHtmlBtn');
+        const btnText = document.getElementById('copyBtnText');
+        const copyIcon = document.getElementById('copyIcon');
+
+        btn.classList.remove('bg-sky-500', 'hover:bg-sky-400', 'text-slate-950');
+        btn.classList.add('bg-emerald-500', 'text-slate-950');
+        btnText.textContent = 'הועתק!';
+        copyIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+
+        setTimeout(() => {
+          btn.classList.remove('bg-emerald-500');
+          btn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+          btnText.textContent = 'העתק קוד HTML גולמי';
+          copyIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>';
+        }, 2500);
+      } catch (err) {
+        console.error('Failed to copy HTML:', err);
+      }
+
+      document.body.removeChild(textArea);
+    }
+  </script>
+</body>
+</html>

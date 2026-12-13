@@ -1,30 +1,160 @@
-# Family Trivia Arena — Project Roadmap & Tasks
+# Family Trivia Arena — Project Roadmap & User Stories
 
-## Milestone 1 תשתית Repo, Supabase ומיגרציות
-- [ ] הקמת מבנה תיקיות Monorepo (`backend` עבור .NET 9, `frontend` עבור Angular 21, `supabase` עבור SQL migrations).
-- [ ] כתיבת סקריפט SQL ליצירת הטבלאות `rooms`, `teams`, `players`, `questions`, `round_turns` כולל Enums ואינדקסים.
-- [ ] הגדרת מדיניות RLS (Row Level Security) וחסימת עמודת `correct_answer` מגישת `anon``authenticated`.
-- [ ] יצירת קובץ Seed SQL עם 30 שאלות לדוגמה בעברית המחולקות ל-`kids` (טקסט + אימוג'י), `teens` ו-`adults`.
+> **מקרא סטטוסים לסוכנים:**
+> - `[ ]` פתוח לעבודה
+> - `[~]` בביצוע כרגע (ע"י סוכן פעיל)
+> - `[x]` הושלם ואומת
 
-## Milestone 2 שלד צד שרת (.NET 9) ומנוע SOLID
-- [ ] הקמת פרויקט ASP.NET Core Web API (.NET 9) עם שכבות `Core` (Entities, Interfaces, Strategies), `Infrastructure` (Supabase client), ו-`Api` (ControllersEndpoints).
-- [ ] מימוש ממשקי הליבה `IGameModeStrategy`, `IDuelTriggerable`, `ITimeSensitive`, `IRoomRepository`, `IQuestionRepository`, `IRealtimeSync`.
-- [ ] מימוש שירותי SRP `RoomManager`, `QuestionDispatcher`, `AnswerEvaluator`, `StateBroadcaster` ו-`GameOrchestrator`.
-- [ ] מימוש מלא של 3 האסטרטגיות
-  - [ ] `TerritoriesStrategy` (מפת משבצות, מגן לאחר דו-קרב, בונוסים).
-  - [ ] `TickingBombStrategy` (טיימר, העברת פצצה ברצף תשובות, משימות פעולה, דו-קרב בזק).
-  - [ ] `MonsterBattleStrategy` (בחירת שיקוי התקפהמגןריפוי, מד חיים, דו-קרב מכפיל נזק).
-- [ ] כתיבת Unit Tests לכל שלוש האסטרטגיות ול-`GameOrchestrator`.
+---
 
-## Milestone 3 קליינט PWA בעברית (Angular 21 + Tailwind)
-- [ ] הקמת אפליקציית Angular 21 (Zoneless + Signals) עם הגדרת RTL גלובלית, פונט RubikAssistant ותמיכת PWA (Manifest + Service Worker).
-- [ ] בניית `SupabaseRealtimeService` לסנכרון חי של `rooms.state_payload`.
-- [ ] בניית מסך כניסה מהירה (קוד חדר בן 4 ספרות, כינוי, אווטאר וקבוצת גיל).
-- [ ] בניית מסך לובי חי (שיבוץ קבוצות צבעוניות ובחירת מצב משחק למנהל החדר).
-- [ ] בניית `QuestionCardComponent` מותאם ילדים (כפתורים גדולים, אפקטים קוליים ב-Web Audio API והקראה קולית ב-`Web Speech API`).
+## EPIC 1: תשתית Monorepo, מסד נתונים ואבטחה (Supabase)
 
-## Milestone 4 מסכי המשחקים, דו-קרב וליטוש
-- [ ] מימוש קומפוננטת `TerritoriesBoardComponent` + מסך דו-קרב חי.
-- [ ] מימוש קומפוננטת `TickingBombComponent` (אנימציית פתיל בוער ודו-קרב בזק).
-- [ ] מימוש קומפוננטת `MonsterArenaComponent` (אנימציית מפלצות, בחירת שיקויים ודו-קרב זיכרוןזריזות).
-- [ ] בדיקות קצה-לקצה (E2E) של זרימת משחק מלאה מרובת מכשירים.
+### Feature 1.1: אתחול Monorepo ותיעוד ארכיטקטורה
+- [x] **US-1.1: הקמת מבנה Monorepo ועדכון מסמך ההקשר**
+  - **Depends on:** `-`
+  - **Tasks:**
+    - [x] יצירת תיקיות השורש: `/backend`, `/frontend`, `/supabase/migrations`, `/supabase/seed`.
+    - [x] יצירת קובץ ERD (`docs/erd.md`) עם דיאגרמת `Mermaid erDiagram` לכל הישויות והקשרים.
+    - [x] עדכון `project_context.html`: הוספת `action` ל-`questions.type` ותיעוד החלטות Best Practice (Anonymous Auth, Column-Level Security, `PeriodicTimer` בצד השרת, Hybrid Realtime ב-`map_race`, והתאמת Mobile-First PWA).
+  - **Done when:** מבנה התיקיות קיים, `docs/erd.md` ו-`project_context.html` מעודכנים.
+
+### Feature 1.2: סכמת מסד נתונים, RLS ונתוני דוגמה
+- [ ] **US-1.2: יצירת סכמת הטבלאות, Enums, אינדקסים ו-Realtime Publication**
+  - **Depends on:** `US-1.1`
+  - **Tasks:**
+    - [ ] כתיבת `supabase/migrations/0001_initial_schema.sql` ליצירת Enums (`game_mode_type`, `room_status`, `age_group_type`, `question_type`).
+    - [ ] יצירת הטבלאות `rooms` (כולל `settings_payload`, `state_payload`), `teams`, `players`, `questions`, `round_turns` (כולל `winner_player_id`) ואינדקסים.
+    - [ ] הפעלת `supabase_realtime` publication על הטבלאות הרלוונטיות (`rooms`, `teams`, `players`).
+  - **Done when:** קובץ המיגרציה תקין סינטקטית ומכיל את כל 5 הטבלאות, ה-Enums והאינדקסים.
+
+- [ ] **US-1.3: הגדרת מדיניות RLS וחסימת `correct_answer` מגישת לקוח**
+  - **Depends on:** `US-1.2`
+  - **Tasks:**
+    - [ ] כתיבת `supabase/migrations/0002_rls_policies.sql` להפעלת RLS על כל הטבלאות עבור `authenticated` (Supabase Anonymous Auth).
+    - [ ] הגדרת חסימה ברמת העמודה (`REVOKE`/`GRANT SELECT`) כך שעמודת `questions.correct_answer` תהיה נגישה ל-Service Role בלבד ולא ל-`anon`/`authenticated`.
+  - **Done when:** RLS פעיל על כל הטבלאות ו-`correct_answer` חסומה לחלוטין מצד הלקוח.
+
+- [ ] **US-1.4: יצירת קובץ Seed SQL עם 30 שאלות בעברית**
+  - **Depends on:** `US-1.2`
+  - **Tasks:**
+    - [ ] כתיבת `supabase/seed/0001_seed_questions.sql` עם 30 שאלות לדוגמה בעברית המחולקות ל-`kids` (טקסט + אימוג'י), `teens`, ו-`adults` (כולל משימות `action` ל-`TickingBombStrategy`).
+  - **Done when:** קובץ ה-Seed מכיל 30 שאלות מאוזנות ותקינות סינטקטית.
+
+---
+
+## EPIC 2: מנוע משחק צד שרת (.NET 9 & SOLID)
+
+### Feature 2.1: שלד שכבות, ממשקים ושירותי ליבה
+- [ ] **US-2.1: הקמת פתרון .NET 9 בשכבות (`Core`, `Infrastructure`, `Api`, `Tests`) וממשקי ליבה**
+  - **Depends on:** `US-1.1`
+  - **Tasks:**
+    - [ ] יצירת Solution ו-4 פרויקטים: `FamilyTrivia.Core`, `FamilyTrivia.Infrastructure`, `FamilyTrivia.Api`, `FamilyTrivia.Tests`.
+    - [ ] מימוש ישויות הליבה וממשקי SOLID/ISP: `IGameModeStrategy`, `IDuelTriggerable`, `ITimeSensitive`, `IRealtimePositionSyncable`, `IChampionDuelable`, `IRoomRepository`, `IQuestionRepository`, `IRealtimeSync`.
+  - **Done when:** `dotnet build` עובר בהצלחה ללא שגיאות.
+
+- [ ] **US-2.2: מימוש שירותי SRP, תשתית Supabase, טיימרים ו-`GameOrchestrator`**
+  - **Depends on:** `US-1.3`, `US-2.1`
+  - **Tasks:**
+    - [ ] מימוש שירותי SRP: `RoomManager`, `QuestionDispatcher`, `AnswerEvaluator`, `AbilityEvaluator`, `StateBroadcaster` ו-`GameOrchestrator` (ללא `if/switch` על `game_mode`).
+    - [ ] מימוש `Infrastructure` מול Supabase (Service Role) ו-`BackgroundService` (`PeriodicTimer`) לניהול טיימרים בצד השרת.
+    - [ ] חשיפת Controllers/Endpoints ב-`Api` וכתיבת Unit Tests ל-`GameOrchestrator` עם Mocks.
+  - **Done when:** `dotnet test` עובר עבור `GameOrchestrator` ושירותי הליבה.
+
+### Feature 2.2: מימוש אסטרטגיות מצבי המשחק
+- [ ] **US-2.3: מימוש `TerritoriesStrategy` + Unit Tests**
+  - **Depends on:** `US-2.2`
+  - **Tasks:**
+    - [ ] מימוש לוגיקת מפת משבצות, מגן זמני (Tile Shield) לאחר דו-קרב, משבצות בונוס והזנקת דו-קרב 1v1 אוטומטית.
+    - [ ] כתיבת Unit Tests מלאים עם Mocks.
+  - **Done when:** כל בדיקות ה-Unit של `TerritoriesStrategy` עוברות.
+
+- [ ] **US-2.4: מימוש `TickingBombStrategy` + Unit Tests**
+  - **Depends on:** `US-2.2`
+  - **Tasks:**
+    - [ ] מימוש טיימר פצצה (`ITimeSensitive`), העברת פצצה ברצף תשובות, משימות `action` ודו-קרב בזק (ראשון ל-3) לגניבת שניות.
+    - [ ] כתיבת Unit Tests מלאים עם Mocks.
+  - **Done when:** כל בדיקות ה-Unit של `TickingBombStrategy` עוברות.
+
+- [ ] **US-2.5: מימוש `MonsterBattleStrategy` + Unit Tests**
+  - **Depends on:** `US-2.2`
+  - **Tasks:**
+    - [ ] מימוש בחירת שיקוי (התקפה/מגן/ריפוי), מד חיים, יכולות מפלצות ודו-קרב זיכרון/זריזות להכפלת נזק.
+    - [ ] כתיבת Unit Tests מלאים עם Mocks.
+  - **Done when:** כל בדיקות ה-Unit של `MonsterBattleStrategy` עוברות.
+
+- [ ] **US-2.6: מימוש `MapRaceStrategy` (2v2 Action Arena) + Unit Tests**
+  - **Depends on:** `US-2.2`
+  - **Tasks:**
+    - [ ] מימוש מרוץ 2v2, טיימרים לנקודות, `Final Showdown`, יכולות חיזוק ונגד ממוקדות (`Freeze`, `Slow`, `Reverse Controls`, `Glue Trap`, `Swap`), `Rescue Touch`, `Double Lock`, `enable_age_capture_challenges`, ו-`Champion Intra-Team Duel`.
+    - [ ] כתיבת Unit Tests מלאים ל-`MapRaceStrategy` ול-`AbilityEvaluator`.
+  - **Done when:** כל בדיקות ה-Unit של `MapRaceStrategy` עוברות.
+
+---
+
+## EPIC 3: קליינט Mobile-First PWA בעברית (Angular 21 + Tailwind)
+
+### Feature 3.1: תשתית Angular 21, RTL, PWA ו-Realtime
+- [ ] **US-3.1: הקמת אפליקציית Angular 21 (Zoneless + Signals) עם Tailwind, RTL ו-PWA**
+  - **Depends on:** `US-1.1`
+  - **Tasks:**
+    - [ ] הקמת פרויקט Angular 21 (Zoneless + Signals + Standalone Components) עם Tailwind CSS.
+    - [ ] הגדרת `dir="rtl"`, פונט `Rubik`/`Assistant`, תמיכת PWA (Manifest + Service Worker) והתאמות Mobile-First (`100dvh`, `touch-action: manipulation`, כפתורים `>= 56px`).
+  - **Done when:** `ng build` עובר ודף הבית נטען ב-RTL מותאם מובייל.
+
+- [ ] **US-3.2: שירותי Supabase Auth (Anonymous), Realtime ואודיו**
+  - **Depends on:** `US-1.3`, `US-3.1`
+  - **Tasks:**
+    - [ ] מימוש Supabase Anonymous Auth לכניסה מהירה.
+    - [ ] בניית `SupabaseRealtimeService` לתמיכה ב-`Postgres Changes` וב-`Realtime Broadcast`.
+    - [ ] בניית שירות אודיו (`Web Audio API` לאפקטים + `Web Speech API` להקראת שאלות בעברית ושחרור נעילת מובייל).
+  - **Done when:** חיבור Realtime ושחרור אודיו במובייל עובדים תקין.
+
+### Feature 3.2: מסכי כניסה, לובי וכרטיס שאלה
+- [ ] **US-3.3: מסך כניסה מהירה (`Quick Join`) ומסך לובי חי (`Live Lobby`)**
+  - **Depends on:** `US-2.2`, `US-3.2`
+  - **Tasks:**
+    - [ ] בניית מסך כניסה מהירה (קוד חדר 4 ספרות, כינוי, אווטאר, קבוצת גיל).
+    - [ ] בניית מסך לובי חי (שיבוץ קבוצות, בחירת מצב משחק ל-Host, ומתג `enable_age_capture_challenges` במצב `map_race`).
+  - **Done when:** שחקנים יכולים ליצור/להצטרף לחדר במובייל ולהתחיל משחק.
+
+- [ ] **US-3.4: בניית `QuestionCardComponent` מותאם ילדים**
+  - **Depends on:** `US-3.2`
+  - **Tasks:**
+    - [ ] מימוש כרטיס שאלה עם כפתורים גדולים (`>= 56px`), תמיכה ב-`text`/`emoji`/`action`, אפקטים קוליים והקראה קולית אוטומטית לילדים.
+  - **Done when:** הקומפוננטה מציגה שאלות, מקריאה בעברית ושולחת תשובה לשרת.
+
+---
+
+## EPIC 4: מסכי המשחקים, זירות דו-קרב וליטוש (E2E)
+
+### Feature 4.1: זירות המשחקים במובייל
+- [ ] **US-4.1: מימוש `TerritoriesBoardComponent` + מסך דו-קרב חי**
+  - **Depends on:** `US-2.3`, `US-3.3`, `US-3.4`
+  - **Tasks:**
+    - [ ] מפת משבצות רספונסיבית למובייל, חיווי מגן/בונוס, ומעבר חלק לזירת דו-קרב 1v1.
+  - **Done when:** משחק `territories` מלא רץ מקצה לקצה במובייל.
+
+- [ ] **US-4.2: מימוש `TickingBombComponent` + דו-קרב בזק**
+  - **Depends on:** `US-2.4`, `US-3.3`, `US-3.4`
+  - **Tasks:**
+    - [ ] אנימציית פתיל בוער מסונכרנת לטיימר שרת, משימות פעולה משפחתיות ומסך דו-קרב בזק (ראשון ל-3).
+  - **Done when:** משחק `bomb` מלא רץ מקצה לקצה במובייל.
+
+- [ ] **US-4.3: מימוש `MonsterArenaComponent` + דו-קרב זיכרון/זריזות**
+  - **Depends on:** `US-2.5`, `US-3.3`, `US-3.4`
+  - **Tasks:**
+    - [ ] אנימציית מפלצות, בחירת שיקוי (התקפה/מגן/ריפוי), מד חיים ומיני-משחק דו-קרב מכפיל נזק.
+  - **Done when:** משחק `monsters` מלא רץ מקצה לקצה במובייל.
+
+- [ ] **US-4.4: מימוש `MapRaceArenaComponent` (2v2 במובייל) + `Champion Intra-Team Duel`**
+  - **Depends on:** `US-2.6`, `US-3.3`, `US-3.4`
+  - **Tasks:**
+    - [ ] מפת 2v2 אינטראקטיבית עם בקרי אגודל למובייל, בחירת יריב בלחיצה להפעלת יכולות, חיווי `Rescue Touch` ו-`Double Lock`, אתגרי גיל אופציונליים וזירת `Champion Intra-Team Duel`.
+  - **Done when:** משחק `map_race` מלא רץ מקצה לקצה עם 4 שחקנים במובייל.
+
+### Feature 4.2: בדיקות קצה-לקצה וליטוש
+- [ ] **US-4.5: בדיקות E2E מרובות מכשירים וליטוש UX**
+  - **Depends on:** `US-4.1`, `US-4.2`, `US-4.3`, `US-4.4`
+  - **Tasks:**
+    - [ ] הרצת תרחישי E2E מלאים במובייל לכל 4 מצבי המשחק כולל ניתוק/חיבור מחדש ובדיקת RLS.
+  - **Done when:** כל 4 המצבים עוברים בדיקת E2E מלאה ללא שגיאות.
