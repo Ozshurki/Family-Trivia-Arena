@@ -1,0 +1,68 @@
+using FamilyTrivia.Core.Enums;
+using FamilyTrivia.Core.Models;
+
+namespace FamilyTrivia.Core.DTOs;
+
+public sealed record CreateRoomRequest(
+    GameModeType GameMode,
+    string HostNickname,
+    string HostAvatar,
+    AgeGroupType HostAgeGroup,
+    Guid HostAuthUserId,
+    bool EnableAgeCaptureChallenges = false);
+
+public sealed record CreateRoomResponse(
+    Guid RoomId,
+    string Code,
+    Guid HostPlayerId,
+    GameModeType GameMode,
+    RoomStatus Status);
+
+public sealed record JoinRoomRequest(
+    string Code,
+    string Nickname,
+    string Avatar,
+    AgeGroupType AgeGroup,
+    Guid AuthUserId);
+
+public sealed record JoinRoomResponse(
+    Guid RoomId,
+    Guid PlayerId,
+    GameModeType GameMode,
+    RoomStatus Status);
+
+public sealed record CreateTeamRequest(string Name, string Color);
+
+public sealed record AssignTeamRequest(Guid PlayerId, Guid TeamId);
+
+public sealed record UpdateRoomSettingsRequest(bool EnableAgeCaptureChallenges);
+
+public sealed record DispatchQuestionRequest(Guid PlayerId, QuestionType? PreferredType = null);
+
+public sealed record SubmitAnswerRequest(Guid PlayerId, Guid QuestionId, string SelectedOption);
+
+public sealed record SubmitAnswerResponse(bool IsCorrect, TurnTransitionResult Transition);
+
+public sealed record ResolveDuelRequest(Guid ChallengerId, Guid OpponentId, Guid WinnerPlayerId);
+
+public sealed record ResolveChampionDuelRequest(Guid WinnerPlayerId);
+
+public sealed record TeamDto(Guid Id, string Name, string Color, int Score);
+
+public sealed record PlayerDto(
+    Guid Id,
+    Guid? TeamId,
+    string Nickname,
+    string Avatar,
+    AgeGroupType AgeGroup,
+    bool IsHost);
+
+public sealed record RoomStateDto(
+    Guid Id,
+    string Code,
+    GameModeType GameMode,
+    RoomStatus Status,
+    string SettingsPayload,
+    string StatePayload,
+    IReadOnlyList<TeamDto> Teams,
+    IReadOnlyList<PlayerDto> Players);
