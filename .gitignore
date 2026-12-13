@@ -1,0 +1,73 @@
+# ==========================================
+# .NET / C# / Visual Studio / Rider
+# ==========================================
+bin/
+obj/
+out/
+publish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+*.swp
+TestResults/
+coverage*/
+*.trx
+*.coverage
+*.coveragexml
+.vs/
+.idea/
+*.DotSettings.user
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# ==========================================
+# Angular / Node.js / Frontend
+# ==========================================
+node_modules/
+dist/
+.angular/
+tmp/
+.nx/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnp.*
+.cache/
+*.tsbuildinfo
+
+# ==========================================
+# Supabase / Environment Variables
+# ==========================================
+.env
+.env.local
+.env.*.local
+supabase/.branches/
+supabase/.temp/
+
+# ==========================================
+# IDE / OS / Misc
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
