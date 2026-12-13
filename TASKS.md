@@ -61,11 +61,11 @@
   - **Done when:** `dotnet test` עובר עבור `GameOrchestrator` ושירותי הליבה.
 
 ### Feature 2.2: מימוש אסטרטגיות מצבי המשחק
-- [ ] **US-2.3: מימוש `TerritoriesStrategy` + Unit Tests**
+- [x] **US-2.3: מימוש `TerritoriesStrategy` + Unit Tests**
   - **Depends on:** `US-2.2`
   - **Tasks:**
-    - [ ] מימוש לוגיקת מפת משבצות, מגן זמני (Tile Shield) לאחר דו-קרב, משבצות בונוס והזנקת דו-קרב 1v1 אוטומטית.
-    - [ ] כתיבת Unit Tests מלאים עם Mocks.
+    - [x] מימוש לוגיקת מפת משבצות, מגן זמני (Tile Shield) לאחר דו-קרב, משבצות בונוס והזנקת דו-קרב 1v1 אוטומטית.
+    - [x] כתיבת Unit Tests מלאים עם Mocks.
   - **Done when:** כל בדיקות ה-Unit של `TerritoriesStrategy` עוברות.
 
 - [ ] **US-2.4: מימוש `TickingBombStrategy` + Unit Tests**

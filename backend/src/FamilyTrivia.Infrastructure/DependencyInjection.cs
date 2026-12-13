@@ -1,5 +1,6 @@
 using FamilyTrivia.Core.Interfaces;
 using FamilyTrivia.Core.Services;
+using FamilyTrivia.Core.Strategies;
 using FamilyTrivia.Infrastructure.BackgroundServices;
 using FamilyTrivia.Infrastructure.Options;
 using FamilyTrivia.Infrastructure.Realtime;
@@ -23,6 +24,9 @@ public static class DependencyInjection
         services.AddHttpClient<IRoomRepository, SupabaseRoomRepository>();
         services.AddHttpClient<IQuestionRepository, SupabaseQuestionRepository>();
         services.AddHttpClient<IRealtimeSync, SupabaseRealtimeSync>();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IGameModeStrategy, TerritoriesStrategy>();
 
         services.AddScoped<RoomManager>();
         services.AddScoped<QuestionDispatcher>();
