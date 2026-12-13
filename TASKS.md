@@ -101,12 +101,12 @@
     - [x] הגדרת `dir="rtl"`, פונט `Rubik`/`Assistant`, תמיכת PWA (Manifest + Service Worker) והתאמות Mobile-First (`100dvh`, `touch-action: manipulation`, כפתורים `>= 56px`).
   - **Done when:** `ng build` עובר ודף הבית נטען ב-RTL מותאם מובייל.
 
-- [ ] **US-3.2: שירותי Supabase Auth (Anonymous), Realtime ואודיו**
+- [x] **US-3.2: שירותי Supabase Auth (Anonymous), Realtime ואודיו**
   - **Depends on:** `US-1.3`, `US-3.1`
   - **Tasks:**
-    - [ ] מימוש Supabase Anonymous Auth לכניסה מהירה.
-    - [ ] בניית `SupabaseRealtimeService` לתמיכה ב-`Postgres Changes` וב-`Realtime Broadcast`.
-    - [ ] בניית שירות אודיו (`Web Audio API` לאפקטים + `Web Speech API` להקראת שאלות בעברית ושחרור נעילת מובייל).
+    - [x] מימוש Supabase Anonymous Auth לכניסה מהירה.
+    - [x] בניית `SupabaseRealtimeService` לתמיכה ב-`Postgres Changes` וב-`Realtime Broadcast`.
+    - [x] בניית שירות אודיו (`Web Audio API` לאפקטים + `Web Speech API` להקראת שאלות בעברית ושחרור נעילת מובייל).
   - **Done when:** חיבור Realtime ושחרור אודיו במובייל עובדים תקין.
 
 ### Feature 3.2: מסכי כניסה, לובי וכרטיס שאלה
