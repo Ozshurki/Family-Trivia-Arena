@@ -11,14 +11,38 @@ export interface SubmitAnswerRequest {
   readonly selectedOption: string;
 }
 
+export interface ResolveDuelRequest {
+  readonly challengerId: string;
+  readonly opponentId: string;
+  readonly winnerPlayerId: string;
+}
+
 export interface TurnTransitionResult {
   readonly nextStatus: RoomStatus;
   readonly updatedStatePayload: string;
   readonly broadcastEventName?: string;
   readonly broadcastPayload?: unknown;
+  readonly winnerTeamId?: string | null;
+  readonly winnerPlayerId?: string | null;
 }
 
 export interface SubmitAnswerResponse {
   readonly isCorrect: boolean;
   readonly transition: TurnTransitionResult;
+}
+
+export interface TerritoryTileState {
+  readonly index: number;
+  readonly ownerTeamId: string | null;
+  readonly isBonus: boolean;
+  readonly shieldUntilUtc: string | null;
+}
+
+export interface TerritoriesBoardState {
+  readonly gridColumns: number;
+  readonly tiles: readonly TerritoryTileState[];
+  readonly turnNumber: number;
+  readonly pendingDuelTileIndex: number | null;
+  readonly pendingChallengerId: string | null;
+  readonly pendingOpponentId: string | null;
 }

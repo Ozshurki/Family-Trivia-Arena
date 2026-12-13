@@ -141,6 +141,18 @@ export class RoomStoreService implements OnDestroy {
     }
   }
 
+  applyLocalTransition(nextStatus: RoomStateDto['status'], updatedStatePayload: string): void {
+    this.roomState.update((current) =>
+      current
+        ? {
+            ...current,
+            status: nextStatus,
+            statePayload: updatedStatePayload
+          }
+        : current
+    );
+  }
+
   async leaveRoom(): Promise<void> {
     await this.realtime.leaveRoom();
     this.roomState.set(null);

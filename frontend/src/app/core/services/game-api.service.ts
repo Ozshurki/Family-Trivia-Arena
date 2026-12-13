@@ -3,14 +3,16 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import type {
   DispatchQuestionRequest,
+  ResolveDuelRequest,
   SubmitAnswerRequest,
-  SubmitAnswerResponse
+  SubmitAnswerResponse,
+  TurnTransitionResult
 } from '../models/game.models';
 import type { QuestionPayload } from '../models/realtime.models';
 import { SUPABASE_CONFIG } from './supabase-client.service';
 
 /**
- * Typed HTTP client for FamilyTrivia.Api game actions (question dispatch, answer submission).
+ * Typed HTTP client for FamilyTrivia.Api game actions (question dispatch, answers, duels).
  */
 @Injectable({ providedIn: 'root' })
 export class GameApiService {
@@ -23,5 +25,9 @@ export class GameApiService {
 
   submitAnswer(roomId: string, request: SubmitAnswerRequest): Observable<SubmitAnswerResponse> {
     return this.http.post<SubmitAnswerResponse>(`${this.baseUrl}/${roomId}/game/answers`, request);
+  }
+
+  resolveDuel(roomId: string, request: ResolveDuelRequest): Observable<TurnTransitionResult> {
+    return this.http.post<TurnTransitionResult>(`${this.baseUrl}/${roomId}/game/duel/resolve`, request);
   }
 }
