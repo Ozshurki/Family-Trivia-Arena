@@ -1,0 +1,267 @@
+import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Subscription, firstValueFrom } from 'rxjs';
+import type { PlayerRecord, RoomRecord, TeamRecord } from '../models/realtime.models';
+import type { PlayerDto, RoomStateDto, TeamDto } from '../models/room.models';
+import { RoomApiService } from './room-api.service';
+import { SupabaseRealtimeService } from './supabase-realtime.service';
+
+const PLAYER_ID_STORAGE_KEY = 'fta_current_player_id';
+
+/**
+ * Signal-based store holding the active room, teams, players, and current player identity.
+ * Combines initial REST hydration with live Supabase Postgres Changes synchronization.
+ */
+@Injectable({ providedIn: 'root' })
+export class RoomStoreService implements OnDestroy {
+  private readonly roomApi = inject(RoomApiService);
+  private readonly realtime = inject(SupabaseRealtimeService);
+  private readonly subscriptions = new Subscription();
+  private subscribedToStreams = false;
+
+  private readonly roomState = signal<RoomStateDto | null>(null);
+  private readonly currentPlayerIdState = signal<string | null>(this.readStoredPlayerId());
+  private readonly loadingState = signal(false);
+  private readonly errorState = signal<string | null>(null);
+
+  readonly room = this.roomState.asReadonly();
+  readonly currentPlayerId = this.currentPlayerIdState.asReadonly();
+  readonly isLoading = this.loadingState.asReadonly();
+  readonly error = this.errorState.asReadonly();
+
+  readonly teams = computed<readonly TeamDto[]>(() => this.roomState()?.teams ?? []);
+  readonly players = computed<readonly PlayerDto[]>(() => this.roomState()?.players ?? []);
+  readonly currentPlayer = computed<PlayerDto | null>(() => {
+    const id = this.currentPlayerIdState();
+    return id ? (this.players().find((p) => p.id === id) ?? null) : null;
+  });
+  readonly isHost = computed<boolean>(() => this.currentPlayer()?.isHost ?? false);
+  readonly enableAgeCaptureChallenges = computed<boolean>(() => {
+    const raw = this.roomState()?.settingsPayload;
+    if (!raw) {
+      return false;
+    }
+    try {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      return Boolean(parsed['enable_age_capture_challenges'] ?? parsed['enableAgeCaptureChallenges']);
+    } catch {
+      return false;
+    }
+  });
+
+  setCurrentPlayerId(playerId: string | null): void {
+    this.currentPlayerIdState.set(playerId);
+    if (typeof localStorage !== 'undefined') {
+      if (playerId) {
+        localStorage.setItem(PLAYER_ID_STORAGE_KEY, playerId);
+      } else {
+        localStorage.removeItem(PLAYER_ID_STORAGE_KEY);
+      }
+    }
+  }
+
+  async loadRoom(roomId: string): Promise<RoomStateDto | null> {
+    this.ensureRealtimeListeners();
+    this.loadingState.set(true);
+    this.errorState.set(null);
+
+    try {
+      const state = await firstValueFrom(this.roomApi.getRoomState(roomId));
+      this.roomState.set(state);
+      await this.realtime.joinRoom(roomId);
+      return state;
+    } catch (err) {
+      this.errorState.set(err instanceof Error ? err.message : 'טעינת החדר נכשלה');
+      return null;
+    } finally {
+      this.loadingState.set(false);
+    }
+  }
+
+  async createTeam(roomId: string, name: string, color: string): Promise<TeamDto | null> {
+    this.errorState.set(null);
+    try {
+      const created = await firstValueFrom(this.roomApi.createTeam(roomId, { name, color }));
+      this.upsertTeam(created);
+      return created;
+    } catch (err) {
+      this.errorState.set(err instanceof Error ? err.message : 'יצירת הקבוצה נכשלה');
+      return null;
+    }
+  }
+
+  async assignPlayerToTeam(roomId: string, playerId: string, teamId: string): Promise<boolean> {
+    this.errorState.set(null);
+    try {
+      await firstValueFrom(this.roomApi.assignTeam(roomId, { playerId, teamId }));
+      this.roomState.update((current) => {
+        if (!current) {
+          return current;
+        }
+        return {
+          ...current,
+          players: current.players.map((p) => (p.id === playerId ? { ...p, teamId } : p))
+        };
+      });
+      return true;
+    } catch (err) {
+      this.errorState.set(err instanceof Error ? err.message : 'שיבוץ השחקן נכשל');
+      return false;
+    }
+  }
+
+  async updateAgeCaptureChallenges(roomId: string, enabled: boolean): Promise<boolean> {
+    this.errorState.set(null);
+    try {
+      await firstValueFrom(
+        this.roomApi.updateSettings(roomId, { enableAgeCaptureChallenges: enabled })
+      );
+      this.roomState.update((current) =>
+        current
+          ? {
+              ...current,
+              settingsPayload: JSON.stringify({ enable_age_capture_challenges: enabled })
+            }
+          : current
+      );
+      return true;
+    } catch (err) {
+      this.errorState.set(err instanceof Error ? err.message : 'עדכון ההגדרות נכשל');
+      return false;
+    }
+  }
+
+  async startGame(roomId: string): Promise<boolean> {
+    this.errorState.set(null);
+    try {
+      await firstValueFrom(this.roomApi.startGame(roomId));
+      return true;
+    } catch (err) {
+      this.errorState.set(err instanceof Error ? err.message : 'התחלת המשחק נכשלה');
+      return false;
+    }
+  }
+
+  async leaveRoom(): Promise<void> {
+    await this.realtime.leaveRoom();
+    this.roomState.set(null);
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
+
+  private ensureRealtimeListeners(): void {
+    if (this.subscribedToStreams) {
+      return;
+    }
+    this.subscribedToStreams = true;
+
+    this.subscriptions.add(
+      this.realtime.roomChanges$.subscribe((change) => {
+        if (change.newRecord) {
+          this.applyRoomRecord(change.newRecord);
+        }
+      })
+    );
+
+    this.subscriptions.add(
+      this.realtime.teamChanges$.subscribe((change) => {
+        if (change.eventType === 'DELETE' && change.oldRecord?.id) {
+          this.removeTeam(change.oldRecord.id);
+        } else if (change.newRecord) {
+          this.upsertTeam(this.mapTeamRecord(change.newRecord));
+        }
+      })
+    );
+
+    this.subscriptions.add(
+      this.realtime.playerChanges$.subscribe((change) => {
+        if (change.eventType === 'DELETE' && change.oldRecord?.id) {
+          this.removePlayer(change.oldRecord.id);
+        } else if (change.newRecord) {
+          this.upsertPlayer(this.mapPlayerRecord(change.newRecord));
+        }
+      })
+    );
+  }
+
+  private applyRoomRecord(record: RoomRecord): void {
+    this.roomState.update((current) => {
+      if (!current || current.id !== record.id) {
+        return current;
+      }
+      return {
+        ...current,
+        gameMode: record.game_mode,
+        status: record.status,
+        settingsPayload: JSON.stringify(record.settings_payload ?? {}),
+        statePayload: JSON.stringify(record.state_payload ?? {})
+      };
+    });
+  }
+
+  private upsertTeam(team: TeamDto): void {
+    this.roomState.update((current) => {
+      if (!current) {
+        return current;
+      }
+      const exists = current.teams.some((t) => t.id === team.id);
+      const teams = exists
+        ? current.teams.map((t) => (t.id === team.id ? team : t))
+        : [...current.teams, team];
+      return { ...current, teams };
+    });
+  }
+
+  private removeTeam(teamId: string): void {
+    this.roomState.update((current) =>
+      current ? { ...current, teams: current.teams.filter((t) => t.id !== teamId) } : current
+    );
+  }
+
+  private upsertPlayer(player: PlayerDto): void {
+    this.roomState.update((current) => {
+      if (!current) {
+        return current;
+      }
+      const exists = current.players.some((p) => p.id === player.id);
+      const players = exists
+        ? current.players.map((p) => (p.id === player.id ? player : p))
+        : [...current.players, player];
+      return { ...current, players };
+    });
+  }
+
+  private removePlayer(playerId: string): void {
+    this.roomState.update((current) =>
+      current ? { ...current, players: current.players.filter((p) => p.id !== playerId) } : current
+    );
+  }
+
+  private mapTeamRecord(record: TeamRecord): TeamDto {
+    return {
+      id: record.id,
+      name: record.name,
+      color: record.color,
+      score: record.score
+    };
+  }
+
+  private mapPlayerRecord(record: PlayerRecord): PlayerDto {
+    return {
+      id: record.id,
+      teamId: record.team_id,
+      nickname: record.nickname,
+      avatar: record.avatar,
+      ageGroup: record.age_group,
+      isHost: record.is_host
+    };
+  }
+
+  private readStoredPlayerId(): string | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+    return localStorage.getItem(PLAYER_ID_STORAGE_KEY);
+  }
+}
