@@ -95,3 +95,88 @@ export interface MonsterBattleState {
   readonly lastEvent: string | null;
   readonly monsters: readonly MonsterTeamState[];
 }
+
+export type MapRaceAbilityType =
+  | 'SpeedBoost'
+  | 'Shield'
+  | 'Freeze'
+  | 'Slow'
+  | 'ReverseControls'
+  | 'GlueTrap'
+  | 'Swap';
+
+export interface MapRacePlayerState {
+  readonly playerId: string;
+  readonly teamId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly frozenUntilUtc: string | null;
+  readonly slowedUntilUtc: string | null;
+  readonly reversedUntilUtc: string | null;
+  readonly speedBoostUntilUtc: string | null;
+  readonly shieldUntilUtc: string | null;
+  readonly abilityCooldownUntilUtc: string | null;
+}
+
+export interface MapRacePointState {
+  readonly id: string;
+  readonly ownerTeamId: string | null;
+  readonly x: number;
+  readonly y: number;
+  readonly isDoubleLock: boolean;
+  readonly isFinalShowdown: boolean;
+  readonly isActive: boolean;
+  readonly isCaptured: boolean;
+  readonly challengeCompleted: boolean;
+  readonly pendingChallengePlayerId: string | null;
+  readonly relocationCount: number;
+  readonly expiresAtUtc: string | null;
+}
+
+export interface MapRaceTrapState {
+  readonly id: string;
+  readonly ownerTeamId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly expiresAtUtc: string;
+}
+
+export interface MapRaceState {
+  readonly enableAgeCaptureChallenges: boolean;
+  readonly finalShowdownUnlocked: boolean;
+  readonly pendingChampionTeamId: string | null;
+  readonly championDuelChallengerId: string | null;
+  readonly championDuelOpponentId: string | null;
+  readonly lastEvent: string | null;
+  readonly players: readonly MapRacePlayerState[];
+  readonly points: readonly MapRacePointState[];
+  readonly traps: readonly MapRaceTrapState[];
+}
+
+export interface PlayerPositionRequest {
+  readonly playerId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly timestampUtc: string;
+}
+
+export interface AbilityActionRequest {
+  readonly sourcePlayerId: string;
+  readonly targetPlayerId?: string | null;
+  readonly abilityType: MapRaceAbilityType;
+  readonly targetX?: number | null;
+  readonly targetY?: number | null;
+}
+
+export interface ActionTransitionResult {
+  readonly accepted: boolean;
+  readonly nextStatus: RoomStatus;
+  readonly updatedStatePayload: string;
+  readonly broadcastEvent?: string | null;
+  readonly winnerTeamId?: string | null;
+  readonly winnerPlayerId?: string | null;
+}
+
+export interface ResolveChampionDuelRequest {
+  readonly winnerPlayerId: string;
+}

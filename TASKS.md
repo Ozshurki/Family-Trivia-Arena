@@ -146,10 +146,10 @@
     - [x] אנימציית מפלצות, בחירת שיקוי (התקפה/מגן/ריפוי), מד חיים ומיני-משחק דו-קרב מכפיל נזק.
   - **Done when:** משחק `monsters` מלא רץ מקצה לקצה במובייל.
 
-- [ ] **US-4.4: מימוש `MapRaceArenaComponent` (2v2 במובייל) + `Champion Intra-Team Duel`**
+- [x] **US-4.4: מימוש `MapRaceArenaComponent` (2v2 במובייל) + `Champion Intra-Team Duel`**
   - **Depends on:** `US-2.6`, `US-3.3`, `US-3.4`
   - **Tasks:**
-    - [ ] מפת 2v2 אינטראקטיבית עם בקרי אגודל למובייל, בחירת יריב בלחיצה להפעלת יכולות, חיווי `Rescue Touch` ו-`Double Lock`, אתגרי גיל אופציונליים וזירת `Champion Intra-Team Duel`.
+    - [x] מפת 2v2 אינטראקטיבית עם בקרי אגודל למובייל, בחירת יריב בלחיצה להפעלת יכולות, חיווי `Rescue Touch` ו-`Double Lock`, אתגרי גיל אופציונליים וזירת `Champion Intra-Team Duel`.
   - **Done when:** משחק `map_race` מלא רץ מקצה לקצה עם 4 שחקנים במובייל.
 
 ### Feature 4.2: בדיקות קצה-לקצה וליטוש
