@@ -75,11 +75,11 @@
     - [x] כתיבת Unit Tests מלאים עם Mocks.
   - **Done when:** כל בדיקות ה-Unit של `TickingBombStrategy` עוברות.
 
-- [ ] **US-2.5: מימוש `MonsterBattleStrategy` + Unit Tests**
+- [x] **US-2.5: מימוש `MonsterBattleStrategy` + Unit Tests**
   - **Depends on:** `US-2.2`
   - **Tasks:**
-    - [ ] מימוש בחירת שיקוי (התקפה/מגן/ריפוי), מד חיים, יכולות מפלצות ודו-קרב זיכרון/זריזות להכפלת נזק.
-    - [ ] כתיבת Unit Tests מלאים עם Mocks.
+    - [x] מימוש בחירת שיקוי (התקפה/מגן/ריפוי), מד חיים, יכולות מפלצות ודו-קרב זיכרון/זריזות להכפלת נזק.
+    - [x] כתיבת Unit Tests מלאים עם Mocks.
   - **Done when:** כל בדיקות ה-Unit של `MonsterBattleStrategy` עוברות.
 
 - [ ] **US-2.6: מימוש `MapRaceStrategy` (2v2 Action Arena) + Unit Tests**

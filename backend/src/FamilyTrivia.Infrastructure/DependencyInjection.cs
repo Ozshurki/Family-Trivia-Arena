@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IGameModeStrategy, TerritoriesStrategy>();
         services.AddScoped<IGameModeStrategy, TickingBombStrategy>();
+        services.AddScoped<IGameModeStrategy, MonsterBattleStrategy>();
 
         services.AddScoped<RoomManager>();
         services.AddScoped<QuestionDispatcher>();
