@@ -52,12 +52,12 @@
     - [x] מימוש ישויות הליבה וממשקי SOLID/ISP: `IGameModeStrategy`, `IDuelTriggerable`, `ITimeSensitive`, `IRealtimePositionSyncable`, `IChampionDuelable`, `IRoomRepository`, `IQuestionRepository`, `IRealtimeSync`.
   - **Done when:** `dotnet build` עובר בהצלחה ללא שגיאות.
 
-- [ ] **US-2.2: מימוש שירותי SRP, תשתית Supabase, טיימרים ו-`GameOrchestrator`**
+- [x] **US-2.2: מימוש שירותי SRP, תשתית Supabase, טיימרים ו-`GameOrchestrator`**
   - **Depends on:** `US-1.3`, `US-2.1`
   - **Tasks:**
-    - [ ] מימוש שירותי SRP: `RoomManager`, `QuestionDispatcher`, `AnswerEvaluator`, `AbilityEvaluator`, `StateBroadcaster` ו-`GameOrchestrator` (ללא `if/switch` על `game_mode`).
-    - [ ] מימוש `Infrastructure` מול Supabase (Service Role) ו-`BackgroundService` (`PeriodicTimer`) לניהול טיימרים בצד השרת.
-    - [ ] חשיפת Controllers/Endpoints ב-`Api` וכתיבת Unit Tests ל-`GameOrchestrator` עם Mocks.
+    - [x] מימוש שירותי SRP: `RoomManager`, `QuestionDispatcher`, `AnswerEvaluator`, `AbilityEvaluator`, `StateBroadcaster` ו-`GameOrchestrator` (ללא `if/switch` על `game_mode`).
+    - [x] מימוש `Infrastructure` מול Supabase (Service Role) ו-`BackgroundService` (`PeriodicTimer`) לניהול טיימרים בצד השרת.
+    - [x] חשיפת Controllers/Endpoints ב-`Api` וכתיבת Unit Tests ל-`GameOrchestrator` עם Mocks.
   - **Done when:** `dotnet test` עובר עבור `GameOrchestrator` ושירותי הליבה.
 
 ### Feature 2.2: מימוש אסטרטגיות מצבי המשחק
