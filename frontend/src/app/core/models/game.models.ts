@@ -46,3 +46,23 @@ export interface TerritoriesBoardState {
   readonly pendingChallengerId: string | null;
   readonly pendingOpponentId: string | null;
 }
+
+export interface BombTeamState {
+  readonly teamId: string;
+  readonly lives: number;
+  readonly bonusSeconds: number;
+  readonly isEliminated: boolean;
+}
+
+export interface TickingBombState {
+  readonly holderTeamId: string;
+  readonly roundNumber: number;
+  readonly maxRounds: number;
+  readonly currentStreak: number;
+  readonly streakTarget: number;
+  readonly passesInRound: number;
+  readonly flashDuelTargetScore: number;
+  readonly expiresAtUtc: string;
+  readonly lastEvent: string;
+  readonly teams: readonly BombTeamState[];
+}
