@@ -66,3 +66,32 @@ export interface TickingBombState {
   readonly lastEvent: string;
   readonly teams: readonly BombTeamState[];
 }
+
+export type MonsterPotionType = 'attack' | 'shield' | 'heal';
+
+export type MonsterAbilityType = 0 | 1 | 2 | 'FireBreath' | 'IronShell' | 'Regenerate';
+
+export interface MonsterTeamState {
+  readonly teamId: string;
+  readonly monsterName: string;
+  readonly ability: MonsterAbilityType;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly shield: number;
+  readonly abilityCharge: number;
+  readonly abilityThreshold: number;
+  readonly damageMultiplier: number;
+  readonly correctStreak: number;
+  readonly isDefeated: boolean;
+}
+
+export interface MonsterBattleState {
+  readonly turnNumber: number;
+  readonly successfulTurns: number;
+  readonly duelTurnInterval: number;
+  readonly lowHpDuelTriggered: boolean;
+  readonly pendingChallengerId: string | null;
+  readonly pendingOpponentId: string | null;
+  readonly lastEvent: string | null;
+  readonly monsters: readonly MonsterTeamState[];
+}

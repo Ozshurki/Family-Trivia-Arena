@@ -2,12 +2,13 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
+import { MonsterArenaComponent } from '../monster-arena/monster-arena.component';
 import { TerritoriesBoardComponent } from '../territories-board/territories-board.component';
 import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
 
 @Component({
   selector: 'app-game-arena-shell',
-  imports: [TerritoriesBoardComponent, TickingBombComponent, RouterLink],
+  imports: [MonsterArenaComponent, TerritoriesBoardComponent, TickingBombComponent, RouterLink],
   template: `
     <main class="min-h-[100dvh] bg-[#0b1326] text-[#dae2fd] px-4 py-4 max-w-md mx-auto space-y-4">
       <header class="flex items-center justify-between gap-2">
@@ -36,6 +37,9 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
         }
         @case ('bomb') {
           <app-ticking-bomb />
+        }
+        @case ('monsters') {
+          <app-monster-arena />
         }
         @default {
           <section class="bg-[#171f33] border border-[#3e484f]/70 rounded-3xl p-6 text-center space-y-3">
