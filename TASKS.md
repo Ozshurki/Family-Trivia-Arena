@@ -94,11 +94,11 @@
 ## EPIC 3: קליינט Mobile-First PWA בעברית (Angular 21 + Tailwind)
 
 ### Feature 3.1: תשתית Angular 21, RTL, PWA ו-Realtime
-- [ ] **US-3.1: הקמת אפליקציית Angular 21 (Zoneless + Signals) עם Tailwind, RTL ו-PWA**
+- [x] **US-3.1: הקמת אפליקציית Angular 21 (Zoneless + Signals) עם Tailwind, RTL ו-PWA**
   - **Depends on:** `US-1.1`
   - **Tasks:**
-    - [ ] הקמת פרויקט Angular 21 (Zoneless + Signals + Standalone Components) עם Tailwind CSS.
-    - [ ] הגדרת `dir="rtl"`, פונט `Rubik`/`Assistant`, תמיכת PWA (Manifest + Service Worker) והתאמות Mobile-First (`100dvh`, `touch-action: manipulation`, כפתורים `>= 56px`).
+    - [x] הקמת פרויקט Angular 21 (Zoneless + Signals + Standalone Components) עם Tailwind CSS.
+    - [x] הגדרת `dir="rtl"`, פונט `Rubik`/`Assistant`, תמיכת PWA (Manifest + Service Worker) והתאמות Mobile-First (`100dvh`, `touch-action: manipulation`, כפתורים `>= 56px`).
   - **Done when:** `ng build` עובר ודף הבית נטען ב-RTL מותאם מובייל.
 
 - [ ] **US-3.2: שירותי Supabase Auth (Anonymous), Realtime ואודיו**

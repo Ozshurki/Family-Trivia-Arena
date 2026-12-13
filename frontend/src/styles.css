@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Rubik", "Assistant", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  button,
+  [role="button"] {
+    min-height: 56px;
+    touch-action: manipulation;
+  }
+}
