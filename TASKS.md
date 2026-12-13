@@ -34,10 +34,10 @@
     - [x] הגדרת חסימה ברמת העמודה (`REVOKE`/`GRANT SELECT`) כך שעמודת `questions.correct_answer` תהיה נגישה ל-Service Role בלבד ולא ל-`anon`/`authenticated`.
   - **Done when:** RLS פעיל על כל הטבלאות ו-`correct_answer` חסומה לחלוטין מצד הלקוח.
 
-- [ ] **US-1.4: יצירת קובץ Seed SQL עם 30 שאלות בעברית**
+- [x] **US-1.4: יצירת קובץ Seed SQL עם 30 שאלות בעברית**
   - **Depends on:** `US-1.2`
   - **Tasks:**
-    - [ ] כתיבת `supabase/seed/0001_seed_questions.sql` עם 30 שאלות לדוגמה בעברית המחולקות ל-`kids` (טקסט + אימוג'י), `teens`, ו-`adults` (כולל משימות `action` ל-`TickingBombStrategy`).
+    - [x] כתיבת `supabase/seed/0001_seed_questions.sql` עם 30 שאלות לדוגמה בעברית המחולקות ל-`kids` (טקסט + אימוג'י), `teens`, ו-`adults` (כולל משימות `action` ל-`TickingBombStrategy`).
   - **Done when:** קובץ ה-Seed מכיל 30 שאלות מאוזנות ותקינות סינטקטית.
 
 ---
