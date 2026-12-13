@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
+import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
 import { MapRaceArenaComponent } from '../map-race-arena/map-race-arena.component';
 import { MonsterArenaComponent } from '../monster-arena/monster-arena.component';
 import { TerritoriesBoardComponent } from '../territories-board/territories-board.component';
@@ -25,9 +26,25 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
         >
           יציאה
         </a>
-        <span class="text-xs font-extrabold text-[#8ed5ff]">
-          חדר {{ roomStore.room()?.code ?? '' }}
-        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-[#8ed5ff]">
+            חדר {{ roomStore.room()?.code ?? '' }}
+          </span>
+          <span
+            class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+            [class.bg-[#00a572]/20]="realtime.status() === 'connected'"
+            [class.border-[#4edea3]/40]="realtime.status() === 'connected'"
+            [class.text-[#4edea3]]="realtime.status() === 'connected'"
+            [class.bg-[#f59e0b]/20]="realtime.status() === 'connecting'"
+            [class.border-[#ffc174]/40]="realtime.status() === 'connecting'"
+            [class.text-[#ffc174]]="realtime.status() === 'connecting'"
+            [class.bg-[#93000a]/40]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
+            [class.border-[#ffb4ab]/40]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
+            [class.text-[#ffb4ab]]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
+          >
+            {{ connectionLabel() }}
+          </span>
+        </div>
         <button
           type="button"
           (click)="audio.toggleMute()"
@@ -37,6 +54,23 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
           {{ audio.isMuted() ? '🔇' : '🔊' }}
         </button>
       </header>
+
+      @if (realtime.status() === 'disconnected' || realtime.status() === 'error') {
+        <div
+          role="status"
+          class="rounded-2xl bg-[#93000a]/35 border border-[#ffb4ab]/40 px-4 py-2.5 flex items-center justify-between gap-2"
+        >
+          <span class="text-xs font-bold text-[#ffdad6]">החיבור לחדר נותק זמנית</span>
+          <button
+            type="button"
+            [disabled]="isReconnecting()"
+            (click)="reconnect()"
+            class="min-h-[40px] px-3 rounded-xl bg-[#38bdf8] text-[#00354a] text-xs font-extrabold disabled:opacity-50"
+          >
+            {{ isReconnecting() ? 'מתחבר...' : 'התחבר מחדש 🔄' }}
+          </button>
+        </div>
+      }
 
       @switch (roomStore.room()?.gameMode) {
         @case ('territories') {
@@ -67,7 +101,9 @@ export class GameArenaShellComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly roomStore = inject(RoomStoreService);
+  protected readonly realtime = inject(SupabaseRealtimeService);
   protected readonly audio = inject(AudioService);
+  protected readonly isReconnecting = signal(false);
 
   async ngOnInit(): Promise<void> {
     const roomId = this.route.snapshot.paramMap.get('roomId');
@@ -78,6 +114,30 @@ export class GameArenaShellComponent implements OnInit {
 
     if (!this.roomStore.room() || this.roomStore.room()?.id !== roomId) {
       await this.roomStore.loadRoom(roomId);
+    }
+  }
+
+  protected connectionLabel(): string {
+    switch (this.realtime.status()) {
+      case 'connected':
+        return 'מחובר';
+      case 'connecting':
+        return 'מתחבר...';
+      default:
+        return 'מנותק';
+    }
+  }
+
+  protected async reconnect(): Promise<void> {
+    const roomId = this.roomStore.room()?.id ?? this.route.snapshot.paramMap.get('roomId');
+    if (!roomId || this.isReconnecting()) {
+      return;
+    }
+    this.isReconnecting.set(true);
+    try {
+      await this.roomStore.loadRoom(roomId);
+    } finally {
+      this.isReconnecting.set(false);
     }
   }
 }
