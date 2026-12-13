@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import type {
+  AbilityActionRequest,
+  ActionTransitionResult,
   DispatchQuestionRequest,
+  PlayerPositionRequest,
+  ResolveChampionDuelRequest,
   ResolveDuelRequest,
   SubmitAnswerRequest,
   SubmitAnswerResponse,
@@ -29,5 +33,30 @@ export class GameApiService {
 
   resolveDuel(roomId: string, request: ResolveDuelRequest): Observable<TurnTransitionResult> {
     return this.http.post<TurnTransitionResult>(`${this.baseUrl}/${roomId}/game/duel/resolve`, request);
+  }
+
+  updatePosition(roomId: string, request: PlayerPositionRequest): Observable<ActionTransitionResult> {
+    return this.http.post<ActionTransitionResult>(`${this.baseUrl}/${roomId}/game/position`, request);
+  }
+
+  useAbility(roomId: string, request: AbilityActionRequest): Observable<ActionTransitionResult> {
+    return this.http.post<ActionTransitionResult>(`${this.baseUrl}/${roomId}/game/ability`, request);
+  }
+
+  startChampionDuel(roomId: string, winningTeamId: string): Observable<TurnTransitionResult> {
+    return this.http.post<TurnTransitionResult>(
+      `${this.baseUrl}/${roomId}/game/champion-duel/start/${winningTeamId}`,
+      {}
+    );
+  }
+
+  resolveChampionDuel(
+    roomId: string,
+    request: ResolveChampionDuelRequest
+  ): Observable<TurnTransitionResult> {
+    return this.http.post<TurnTransitionResult>(
+      `${this.baseUrl}/${roomId}/game/champion-duel/resolve`,
+      request
+    );
   }
 }
