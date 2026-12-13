@@ -68,11 +68,11 @@
     - [x] כתיבת Unit Tests מלאים עם Mocks.
   - **Done when:** כל בדיקות ה-Unit של `TerritoriesStrategy` עוברות.
 
-- [ ] **US-2.4: מימוש `TickingBombStrategy` + Unit Tests**
+- [x] **US-2.4: מימוש `TickingBombStrategy` + Unit Tests**
   - **Depends on:** `US-2.2`
   - **Tasks:**
-    - [ ] מימוש טיימר פצצה (`ITimeSensitive`), העברת פצצה ברצף תשובות, משימות `action` ודו-קרב בזק (ראשון ל-3) לגניבת שניות.
-    - [ ] כתיבת Unit Tests מלאים עם Mocks.
+    - [x] מימוש טיימר פצצה (`ITimeSensitive`), העברת פצצה ברצף תשובות, משימות `action` ודו-קרב בזק (ראשון ל-3) לגניבת שניות.
+    - [x] כתיבת Unit Tests מלאים עם Mocks.
   - **Done when:** כל בדיקות ה-Unit של `TickingBombStrategy` עוברות.
 
 - [ ] **US-2.5: מימוש `MonsterBattleStrategy` + Unit Tests**
