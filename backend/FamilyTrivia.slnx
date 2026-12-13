@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FamilyTrivia.Api/FamilyTrivia.Api.csproj" />
+    <Project Path="src/FamilyTrivia.Core/FamilyTrivia.Core.csproj" />
+    <Project Path="src/FamilyTrivia.Infrastructure/FamilyTrivia.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FamilyTrivia.Tests/FamilyTrivia.Tests.csproj" />
+  </Folder>
+</Solution>

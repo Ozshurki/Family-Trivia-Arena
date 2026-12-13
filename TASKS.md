@@ -45,11 +45,11 @@
 ## EPIC 2: מנוע משחק צד שרת (.NET 9 & SOLID)
 
 ### Feature 2.1: שלד שכבות, ממשקים ושירותי ליבה
-- [ ] **US-2.1: הקמת פתרון .NET 9 בשכבות (`Core`, `Infrastructure`, `Api`, `Tests`) וממשקי ליבה**
+- [x] **US-2.1: הקמת פתרון .NET 9 בשכבות (`Core`, `Infrastructure`, `Api`, `Tests`) וממשקי ליבה**
   - **Depends on:** `US-1.1`
   - **Tasks:**
-    - [ ] יצירת Solution ו-4 פרויקטים: `FamilyTrivia.Core`, `FamilyTrivia.Infrastructure`, `FamilyTrivia.Api`, `FamilyTrivia.Tests`.
-    - [ ] מימוש ישויות הליבה וממשקי SOLID/ISP: `IGameModeStrategy`, `IDuelTriggerable`, `ITimeSensitive`, `IRealtimePositionSyncable`, `IChampionDuelable`, `IRoomRepository`, `IQuestionRepository`, `IRealtimeSync`.
+    - [x] יצירת Solution ו-4 פרויקטים: `FamilyTrivia.Core`, `FamilyTrivia.Infrastructure`, `FamilyTrivia.Api`, `FamilyTrivia.Tests`.
+    - [x] מימוש ישויות הליבה וממשקי SOLID/ISP: `IGameModeStrategy`, `IDuelTriggerable`, `ITimeSensitive`, `IRealtimePositionSyncable`, `IChampionDuelable`, `IRoomRepository`, `IQuestionRepository`, `IRealtimeSync`.
   - **Done when:** `dotnet build` עובר בהצלחה ללא שגיאות.
 
 - [ ] **US-2.2: מימוש שירותי SRP, תשתית Supabase, טיימרים ו-`GameOrchestrator`**
