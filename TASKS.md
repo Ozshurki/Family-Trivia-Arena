@@ -27,11 +27,11 @@
     - [x] הפעלת `supabase_realtime` publication על הטבלאות הרלוונטיות (`rooms`, `teams`, `players`).
   - **Done when:** קובץ המיגרציה תקין סינטקטית ומכיל את כל 5 הטבלאות, ה-Enums והאינדקסים.
 
-- [ ] **US-1.3: הגדרת מדיניות RLS וחסימת `correct_answer` מגישת לקוח**
+- [x] **US-1.3: הגדרת מדיניות RLS וחסימת `correct_answer` מגישת לקוח**
   - **Depends on:** `US-1.2`
   - **Tasks:**
-    - [ ] כתיבת `supabase/migrations/0002_rls_policies.sql` להפעלת RLS על כל הטבלאות עבור `authenticated` (Supabase Anonymous Auth).
-    - [ ] הגדרת חסימה ברמת העמודה (`REVOKE`/`GRANT SELECT`) כך שעמודת `questions.correct_answer` תהיה נגישה ל-Service Role בלבד ולא ל-`anon`/`authenticated`.
+    - [x] כתיבת `supabase/migrations/0002_rls_policies.sql` להפעלת RLS על כל הטבלאות עבור `authenticated` (Supabase Anonymous Auth).
+    - [x] הגדרת חסימה ברמת העמודה (`REVOKE`/`GRANT SELECT`) כך שעמודת `questions.correct_answer` תהיה נגישה ל-Service Role בלבד ולא ל-`anon`/`authenticated`.
   - **Done when:** RLS פעיל על כל הטבלאות ו-`correct_answer` חסומה לחלוטין מצד הלקוח.
 
 - [ ] **US-1.4: יצירת קובץ Seed SQL עם 30 שאלות בעברית**
