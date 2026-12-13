@@ -19,12 +19,12 @@
   - **Done when:** מבנה התיקיות קיים, `docs/erd.md` ו-`project_context.html` מעודכנים.
 
 ### Feature 1.2: סכמת מסד נתונים, RLS ונתוני דוגמה
-- [ ] **US-1.2: יצירת סכמת הטבלאות, Enums, אינדקסים ו-Realtime Publication**
+- [x] **US-1.2: יצירת סכמת הטבלאות, Enums, אינדקסים ו-Realtime Publication**
   - **Depends on:** `US-1.1`
   - **Tasks:**
-    - [ ] כתיבת `supabase/migrations/0001_initial_schema.sql` ליצירת Enums (`game_mode_type`, `room_status`, `age_group_type`, `question_type`).
-    - [ ] יצירת הטבלאות `rooms` (כולל `settings_payload`, `state_payload`), `teams`, `players`, `questions`, `round_turns` (כולל `winner_player_id`) ואינדקסים.
-    - [ ] הפעלת `supabase_realtime` publication על הטבלאות הרלוונטיות (`rooms`, `teams`, `players`).
+    - [x] כתיבת `supabase/migrations/0001_initial_schema.sql` ליצירת Enums (`game_mode_type`, `room_status`, `age_group_type`, `question_type`).
+    - [x] יצירת הטבלאות `rooms` (כולל `settings_payload`, `state_payload`), `teams`, `players`, `questions`, `round_turns` (כולל `winner_player_id`) ואינדקסים.
+    - [x] הפעלת `supabase_realtime` publication על הטבלאות הרלוונטיות (`rooms`, `teams`, `players`).
   - **Done when:** קובץ המיגרציה תקין סינטקטית ומכיל את כל 5 הטבלאות, ה-Enums והאינדקסים.
 
 - [ ] **US-1.3: הגדרת מדיניות RLS וחסימת `correct_answer` מגישת לקוח**
