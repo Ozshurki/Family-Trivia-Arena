@@ -82,11 +82,11 @@
     - [x] כתיבת Unit Tests מלאים עם Mocks.
   - **Done when:** כל בדיקות ה-Unit של `MonsterBattleStrategy` עוברות.
 
-- [ ] **US-2.6: מימוש `MapRaceStrategy` (2v2 Action Arena) + Unit Tests**
+- [x] **US-2.6: מימוש `MapRaceStrategy` (2v2 Action Arena) + Unit Tests**
   - **Depends on:** `US-2.2`
   - **Tasks:**
-    - [ ] מימוש מרוץ 2v2, טיימרים לנקודות, `Final Showdown`, יכולות חיזוק ונגד ממוקדות (`Freeze`, `Slow`, `Reverse Controls`, `Glue Trap`, `Swap`), `Rescue Touch`, `Double Lock`, `enable_age_capture_challenges`, ו-`Champion Intra-Team Duel`.
-    - [ ] כתיבת Unit Tests מלאים ל-`MapRaceStrategy` ול-`AbilityEvaluator`.
+    - [x] מימוש מרוץ 2v2, טיימרים לנקודות, `Final Showdown`, יכולות חיזוק ונגד ממוקדות (`Freeze`, `Slow`, `Reverse Controls`, `Glue Trap`, `Swap`), `Rescue Touch`, `Double Lock`, `enable_age_capture_challenges`, ו-`Champion Intra-Team Duel`.
+    - [x] כתיבת Unit Tests מלאים ל-`MapRaceStrategy` ול-`AbilityEvaluator`.
   - **Done when:** כל בדיקות ה-Unit של `MapRaceStrategy` עוברות.
 
 ---
