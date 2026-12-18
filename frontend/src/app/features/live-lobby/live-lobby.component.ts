@@ -10,10 +10,11 @@ import { AudioService } from '../../core/services/audio.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
 import { SupabaseAuthService } from '../../core/services/supabase-auth.service';
 import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
+import { GameGuideModalComponent } from '../../shared/components/game-guide-modal/game-guide-modal.component';
 
 @Component({
   selector: 'app-live-lobby',
-  imports: [FormsModule],
+  imports: [FormsModule, GameGuideModalComponent],
   template: `
     <main
       class="min-h-[100dvh] bg-[#f8fafc] text-slate-800 px-4 py-5 flex flex-col justify-between max-w-md mx-auto gap-4"
@@ -64,6 +65,13 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
             <p class="text-lg font-extrabold text-slate-900">
               {{ currentModeLabel() }}
             </p>
+            <button
+              type="button"
+              (click)="showGuide.set(true)"
+              class="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 text-xs font-extrabold text-slate-700 hover:text-sky-700 active:scale-95"
+            >
+              📖 איך משחקים?
+            </button>
           </div>
         }
       </header>
@@ -243,6 +251,11 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
           </div>
         }
       </footer>
+
+      <app-game-guide-modal
+        [mode]="showGuide() ? (room()?.gameMode ?? null) : null"
+        (closed)="showGuide.set(false)"
+      />
     </main>
   `
 })
@@ -261,6 +274,7 @@ export class LiveLobbyComponent implements OnInit {
   protected readonly selectedTeamColor = signal<string>(TEAM_COLOR_OPTIONS[0].hex);
   protected readonly isStarting = signal(false);
   protected readonly isDeleting = signal(false);
+  protected readonly showGuide = signal(false);
 
   protected readonly currentModeLabel = computed(() => {
     const mode = this.room()?.gameMode;

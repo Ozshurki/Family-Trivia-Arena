@@ -13,6 +13,7 @@ import { AudioService } from '../../core/services/audio.service';
 import { RoomApiService } from '../../core/services/room-api.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
 import { SupabaseAuthService } from '../../core/services/supabase-auth.service';
+import { GameGuideModalComponent } from '../../shared/components/game-guide-modal/game-guide-modal.component';
 
 type CreateStep = 'game' | 'difficulty';
 
@@ -38,7 +39,7 @@ const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
 
 @Component({
   selector: 'app-create-room',
-  imports: [FormsModule],
+  imports: [FormsModule, GameGuideModalComponent],
   template: `
     <main class="min-h-[100dvh] bg-[#f8fafc] text-slate-800 px-4 py-5 flex flex-col justify-between max-w-md mx-auto gap-4">
       <header class="bg-white border-2 border-slate-200/90 rounded-3xl p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] flex items-center justify-between gap-2">
@@ -65,26 +66,45 @@ const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
           <!-- 2-Column Grid of Game Mode Tiles -->
           <div class="grid grid-cols-2 gap-3">
             @for (mode of gameModes; track mode.id) {
-              <button
-                type="button"
-                (click)="selectGameMode(mode.id)"
-                [disabled]="isSubmitting()"
-                class="min-h-[132px] rounded-2xl border-2 border-slate-200 hover:border-[#0ea5e9] bg-slate-50/70 hover:bg-sky-50/70 p-3.5 text-center flex flex-col items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 shadow-xs"
-              >
-                <span class="text-3xl" aria-hidden="true">{{ mode.icon }}</span>
-                <span class="font-extrabold text-sm text-slate-900 leading-tight">{{ mode.title }}</span>
-                <span class="text-[11px] text-slate-500 leading-snug line-clamp-2">{{ mode.subtitle }}</span>
-              </button>
+              <div class="relative">
+                <button
+                  type="button"
+                  (click)="selectGameMode(mode.id)"
+                  [disabled]="isSubmitting()"
+                  class="w-full min-h-[132px] rounded-2xl border-2 border-slate-200 hover:border-[#0ea5e9] bg-slate-50/70 hover:bg-sky-50/70 p-3.5 text-center flex flex-col items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 shadow-xs"
+                >
+                  <span class="text-3xl" aria-hidden="true">{{ mode.icon }}</span>
+                  <span class="font-extrabold text-sm text-slate-900 leading-tight">{{ mode.title }}</span>
+                  <span class="text-[11px] text-slate-500 leading-snug line-clamp-2">{{ mode.subtitle }}</span>
+                </button>
+                <button
+                  type="button"
+                  (click)="guideMode.set(mode.id)"
+                  [attr.aria-label]="'איך משחקים - ' + mode.title"
+                  class="absolute top-2 left-2 w-7 h-7 rounded-full bg-white/95 hover:bg-sky-100 border border-slate-200 text-sky-700 text-xs font-extrabold flex items-center justify-center shadow-xs active:scale-90"
+                >
+                  ?
+                </button>
+              </div>
             }
           </div>
         } @else {
           @let chosenMode = getGameModeInfo(selectedMode());
-          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200">
-            <span class="text-2xl" aria-hidden="true">{{ chosenMode.icon }}</span>
-            <div>
-              <span class="text-[11px] text-sky-700 font-extrabold block">המשחק שנבחר</span>
-              <span class="text-sm font-extrabold text-slate-900">{{ chosenMode.title }}</span>
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl" aria-hidden="true">{{ chosenMode.icon }}</span>
+              <div>
+                <span class="text-[11px] text-sky-700 font-extrabold block">המשחק שנבחר</span>
+                <span class="text-sm font-extrabold text-slate-900">{{ chosenMode.title }}</span>
+              </div>
             </div>
+            <button
+              type="button"
+              (click)="guideMode.set(chosenMode.id)"
+              class="min-h-[36px] px-2.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold active:scale-95"
+            >
+              ? חוקים
+            </button>
           </div>
 
           <div class="space-y-2.5">
@@ -147,6 +167,8 @@ const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
           </button>
         </footer>
       }
+
+      <app-game-guide-modal [mode]="guideMode()" (closed)="guideMode.set(null)" />
     </main>
   `
 })
@@ -166,6 +188,7 @@ export class CreateRoomComponent implements OnInit {
   protected readonly enableAgeCaptureChallenges = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly guideMode = signal<GameModeType | null>(null);
 
   ngOnInit(): void {
     if (!this.roomStore.playerNickname()) {

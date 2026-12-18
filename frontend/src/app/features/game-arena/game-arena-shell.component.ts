@@ -9,6 +9,7 @@ import { MonsterArenaComponent } from '../monster-arena/monster-arena.component'
 import { ScavengerHuntComponent } from '../scavenger-hunt/scavenger-hunt.component';
 import { TerritoriesBoardComponent } from '../territories-board/territories-board.component';
 import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
+import { GameGuideModalComponent } from '../../shared/components/game-guide-modal/game-guide-modal.component';
 
 @Component({
   selector: 'app-game-arena-shell',
@@ -19,6 +20,7 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
     ScavengerHuntComponent,
     TerritoriesBoardComponent,
     TickingBombComponent,
+    GameGuideModalComponent,
     RouterLink
   ],
   template: `
@@ -49,14 +51,24 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
             {{ connectionLabel() }}
           </span>
         </div>
-        <button
-          type="button"
-          (click)="audio.toggleMute()"
-          [attr.aria-label]="audio.isMuted() ? 'בטל השתקה' : 'השתק צלילים'"
-          class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center"
-        >
-          {{ audio.isMuted() ? '🔇' : '🔊' }}
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            (click)="showGuide.set(true)"
+            aria-label="איך משחקים?"
+            class="min-h-[44px] min-w-[44px] rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-extrabold text-base flex items-center justify-center active:scale-95"
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            (click)="audio.toggleMute()"
+            [attr.aria-label]="audio.isMuted() ? 'בטל השתקה' : 'השתק צלילים'"
+            class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center"
+          >
+            {{ audio.isMuted() ? '🔇' : '🔊' }}
+          </button>
+        </div>
       </header>
 
       @if (realtime.status() === 'disconnected' || realtime.status() === 'error') {
@@ -121,6 +133,11 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
           }
         }
       }
+
+      <app-game-guide-modal
+        [mode]="showGuide() ? (roomStore.room()?.gameMode ?? null) : null"
+        (closed)="showGuide.set(false)"
+      />
     </main>
   `
 })
@@ -131,6 +148,7 @@ export class GameArenaShellComponent implements OnInit {
   protected readonly realtime = inject(SupabaseRealtimeService);
   protected readonly audio = inject(AudioService);
   protected readonly isReconnecting = signal(false);
+  protected readonly showGuide = signal(false);
 
   constructor() {
     effect(() => {
