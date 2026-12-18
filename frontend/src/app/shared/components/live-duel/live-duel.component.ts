@@ -12,49 +12,49 @@ import { GameApiService } from '../../../core/services/game-api.service';
   template: `
     <section
       aria-label="זירת דו-קרב חי"
-      class="bg-[#171f33] border-2 border-[#f59e0b]/60 rounded-3xl p-5 space-y-5 shadow-2xl"
+      class="bg-white border-2 border-[#f59e0b] rounded-3xl p-5 space-y-5 shadow-[0_12px_32px_rgba(245,158,11,0.14)]"
     >
-      <header class="text-center space-y-1">
+      <header class="text-center space-y-1.5">
         <span
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f59e0b]/20 border border-[#ffc174]/40 text-[#ffc174] text-xs font-extrabold"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold"
         >
           ⚔️ דו-קרב מהירות חי 1 נגד 1
         </span>
         @if (tileIndex() !== null) {
-          <p class="text-xs text-[#bdc8d1]">
-            קרב על משבצת מספר <strong class="text-white">#{{ (tileIndex() ?? 0) + 1 }}</strong>
+          <p class="text-xs text-slate-600">
+            קרב על משבצת מספר <strong class="text-slate-900">#{{ (tileIndex() ?? 0) + 1 }}</strong>
           </p>
         }
       </header>
 
       <!-- Duelists VS Header -->
-      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-[#0b1326] rounded-2xl p-4 border border-[#2d3449]">
+      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-slate-50 rounded-2xl p-4 border-2 border-slate-200">
         <div class="text-center space-y-1">
           <div class="text-4xl">{{ challenger()?.avatar ?? '🦁' }}</div>
-          <div class="text-sm font-extrabold text-white truncate">
+          <div class="text-sm font-extrabold text-slate-900 truncate">
             {{ challenger()?.nickname ?? 'מאתגר' }}
           </div>
-          <span class="text-[11px] font-semibold text-[#8ed5ff]">תוקף</span>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-[11px] font-extrabold text-sky-700">תוקף</span>
         </div>
 
         <div
-          class="w-11 h-11 rounded-full bg-[#f59e0b] text-[#472a00] font-extrabold text-sm flex items-center justify-center shadow-lg"
+          class="w-11 h-11 rounded-full bg-[#f59e0b] text-white font-extrabold text-sm flex items-center justify-center shadow-md shadow-amber-500/30"
         >
           VS
         </div>
 
         <div class="text-center space-y-1">
           <div class="text-4xl">{{ opponent()?.avatar ?? '🦊' }}</div>
-          <div class="text-sm font-extrabold text-white truncate">
+          <div class="text-sm font-extrabold text-slate-900 truncate">
             {{ opponent()?.nickname ?? 'מגן' }}
           </div>
-          <span class="text-[11px] font-semibold text-[#4edea3]">מגן</span>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-[11px] font-extrabold text-emerald-700">מגן</span>
         </div>
       </div>
 
       @if (question(); as duelQuestion) {
-        <div class="bg-[#222a3d] rounded-2xl p-4 space-y-2 text-center">
-          <p class="text-base font-extrabold text-white">{{ duelQuestion.prompt }}</p>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2 text-center">
+          <p class="text-base font-extrabold text-slate-900">{{ duelQuestion.prompt }}</p>
         </div>
       }
 
@@ -64,14 +64,14 @@ import { GameApiService } from '../../../core/services/game-api.service';
             type="button"
             [disabled]="isResolving()"
             (click)="claimDuelWin()"
-            class="w-full min-h-[60px] rounded-2xl bg-[#4edea3] hover:bg-[#6ffbbe] disabled:opacity-50 text-[#003824] font-extrabold text-base shadow-lg active:scale-[0.98] transition-all"
+            class="w-full min-h-[60px] rounded-2xl bg-[#10b981] hover:bg-[#059669] disabled:opacity-50 text-white font-extrabold text-base shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all"
           >
             {{ isResolving() ? 'מעדכן תוצאה...' : 'עניתי ראשון! נצח בדו-קרב ⚡' }}
           </button>
         </div>
       } @else {
         <div
-          class="rounded-2xl bg-[#0b1326] border border-[#2d3449] px-4 py-4 text-center text-xs font-semibold text-[#bdc8d1]"
+          class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-4 text-center text-xs font-bold text-slate-600"
         >
           דו-קרב חי מתנהל כעת בין {{ challenger()?.nickname }} ל־{{ opponent()?.nickname }}...
         </div>
@@ -80,7 +80,7 @@ import { GameApiService } from '../../../core/services/game-api.service';
       @if (errorMessage()) {
         <div
           role="alert"
-          class="rounded-2xl bg-[#93000a]/50 border border-[#ffb4ab]/40 px-4 py-3 text-xs font-semibold text-[#ffdad6]"
+          class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-bold text-rose-700"
         >
           {{ errorMessage() }}
         </div>

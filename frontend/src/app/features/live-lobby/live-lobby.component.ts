@@ -8,6 +8,7 @@ import {
 } from '../../core/models/room.models';
 import { AudioService } from '../../core/services/audio.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
+import { SupabaseAuthService } from '../../core/services/supabase-auth.service';
 import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
 
 @Component({
@@ -15,30 +16,32 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
   imports: [FormsModule],
   template: `
     <main
-      class="min-h-[100dvh] bg-[#0b1326] text-[#dae2fd] px-4 py-5 flex flex-col justify-between max-w-md mx-auto gap-4"
+      class="min-h-[100dvh] bg-[#f8fafc] text-slate-800 px-4 py-5 flex flex-col justify-between max-w-md mx-auto gap-4"
     >
       <!-- Top Bar: Room Code & Connection -->
-      <header class="bg-[#171f33] border border-[#3e484f]/70 rounded-3xl p-4 space-y-3 shadow-xl">
+      <header class="bg-white border-2 border-slate-200/90 rounded-3xl p-4 space-y-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
         <div class="flex items-center justify-between gap-2">
           <button
             type="button"
             (click)="leaveLobby()"
-            class="min-h-[44px] px-3 rounded-xl bg-[#222a3d] text-[#bdc8d1] text-xs font-bold active:scale-95"
+            class="min-h-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold active:scale-95"
           >
             יציאה
           </button>
 
           <span
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-            [class.bg-[#00a572]/20]="realtime.status() === 'connected'"
-            [class.text-[#4edea3]]="realtime.status() === 'connected'"
-            [class.bg-[#222a3d]]="realtime.status() !== 'connected'"
-            [class.text-[#bdc8d1]]="realtime.status() !== 'connected'"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"
+            [class.bg-emerald-50]="realtime.status() === 'connected'"
+            [class.border-emerald-200]="realtime.status() === 'connected'"
+            [class.text-emerald-700]="realtime.status() === 'connected'"
+            [class.bg-slate-100]="realtime.status() !== 'connected'"
+            [class.border-slate-200]="realtime.status() !== 'connected'"
+            [class.text-slate-600]="realtime.status() !== 'connected'"
           >
             <span
               class="w-2 h-2 rounded-full"
-              [class.bg-[#4edea3]]="realtime.status() === 'connected'"
-              [class.bg-[#ffc174]]="realtime.status() !== 'connected'"
+              [class.bg-[#10b981]]="realtime.status() === 'connected'"
+              [class.bg-[#f59e0b]]="realtime.status() !== 'connected'"
             ></span>
             {{ realtime.status() === 'connected' ? 'מחובר בזמן אמת' : 'מתחבר...' }}
           </span>
@@ -47,33 +50,19 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
             type="button"
             (click)="audio.toggleMute()"
             [attr.aria-label]="audio.isMuted() ? 'בטל השתקה' : 'השתק צלילים'"
-            class="min-h-[44px] min-w-[44px] rounded-xl bg-[#222a3d] text-lg flex items-center justify-center active:scale-95"
+            class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-lg flex items-center justify-center active:scale-95"
           >
             {{ audio.isMuted() ? '🔇' : '🔊' }}
           </button>
         </div>
 
         @if (room(); as activeRoom) {
-          <div class="text-center space-y-1">
-            <span class="text-xs font-bold text-[#8ed5ff]">קוד החדר להצטרפות</span>
-            <div class="flex items-center justify-center gap-3">
-              <span
-                dir="ltr"
-                class="text-4xl font-extrabold tracking-[0.25em] text-white font-mono"
-              >
-                {{ activeRoom.code }}
-              </span>
-              <button
-                type="button"
-                (click)="copyCode(activeRoom.code)"
-                class="min-h-[44px] px-3.5 rounded-xl bg-[#38bdf8]/20 border border-[#8ed5ff]/40 text-[#8ed5ff] text-xs font-bold active:scale-95"
-              >
-                {{ copiedCode() ? 'הועתק!' : 'העתק' }}
-              </button>
-            </div>
-            <p class="text-xs text-[#bdc8d1] pt-1">
-              מצב משחק:
-              <strong class="text-white">{{ currentModeLabel() }}</strong>
+          <div class="text-center space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-extrabold text-sky-700">
+              קוד חדר: {{ activeRoom.code }}
+            </span>
+            <p class="text-lg font-extrabold text-slate-900">
+              {{ currentModeLabel() }}
             </p>
           </div>
         }
@@ -81,11 +70,11 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
 
       <!-- Map Race Age Capture Challenges Toggle -->
       @if (room()?.gameMode === 'map_race') {
-        <section class="bg-[#171f33] border border-[#38bdf8]/40 rounded-2xl p-4">
+        <section class="bg-white border-2 border-sky-200 rounded-2xl p-4 shadow-xs">
           <div class="flex items-center justify-between gap-3">
             <div class="space-y-0.5">
-              <h2 class="text-sm font-bold text-white">אתגרי גיל בכיבוש נקודה</h2>
-              <p class="text-xs text-[#bdc8d1]">
+              <h2 class="text-sm font-extrabold text-slate-900">אתגרי גיל בכיבוש נקודה</h2>
+              <p class="text-xs text-slate-600">
                 מפעיל מיני-אתגר בזק מותאם גיל בעת כיבוש יעד במפה
               </p>
             </div>
@@ -95,15 +84,17 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
                 aria-label="הפעל אתגרי גיל בכיבוש נקודה"
                 [ngModel]="roomStore.enableAgeCaptureChallenges()"
                 (ngModelChange)="toggleAgeChallenges($event)"
-                class="w-7 h-7 accent-[#4edea3] rounded cursor-pointer shrink-0"
+                class="w-7 h-7 accent-[#10b981] rounded cursor-pointer shrink-0"
               />
             } @else {
               <span
-                class="px-3 py-1 rounded-full text-xs font-bold"
-                [class.bg-[#4edea3]/20]="roomStore.enableAgeCaptureChallenges()"
-                [class.text-[#4edea3]]="roomStore.enableAgeCaptureChallenges()"
-                [class.bg-[#222a3d]]="!roomStore.enableAgeCaptureChallenges()"
-                [class.text-[#bdc8d1]]="!roomStore.enableAgeCaptureChallenges()"
+                class="px-3 py-1 rounded-full text-xs font-extrabold border"
+                [class.bg-emerald-50]="roomStore.enableAgeCaptureChallenges()"
+                [class.border-emerald-200]="roomStore.enableAgeCaptureChallenges()"
+                [class.text-emerald-700]="roomStore.enableAgeCaptureChallenges()"
+                [class.bg-slate-100]="!roomStore.enableAgeCaptureChallenges()"
+                [class.border-slate-200]="!roomStore.enableAgeCaptureChallenges()"
+                [class.text-slate-600]="!roomStore.enableAgeCaptureChallenges()"
               >
                 {{ roomStore.enableAgeCaptureChallenges() ? 'פעיל' : 'כבוי' }}
               </span>
@@ -113,8 +104,8 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
       }
 
       @if (roomStore.room()?.gameMode === 'memory' && roomStore.isHost()) {
-        <section class="bg-[#171f33] border border-[#38bdf8]/40 rounded-2xl p-4 space-y-2">
-          <div class="text-sm font-bold text-white">גודל לוח הזיכרון</div>
+        <section class="bg-white border-2 border-sky-200 rounded-2xl p-4 space-y-2 shadow-xs">
+          <div class="text-sm font-extrabold text-slate-900">גודל לוח הזיכרון</div>
           <div class="grid grid-cols-3 gap-2">
             @for (opt of [
               { size: 16, label: '4×4 (16)' },
@@ -124,13 +115,13 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
               <button
                 type="button"
                 (click)="updateMemoryGrid(opt.size)"
-                class="min-h-[48px] rounded-xl border text-xs font-extrabold transition-all"
-                [class.bg-[#38bdf8]]="roomStore.memoryGridSize() === opt.size"
-                [class.border-[#38bdf8]]="roomStore.memoryGridSize() === opt.size"
-                [class.text-[#00354a]]="roomStore.memoryGridSize() === opt.size"
-                [class.bg-[#0b1326]]="roomStore.memoryGridSize() !== opt.size"
-                [class.border-[#2d3449]]="roomStore.memoryGridSize() !== opt.size"
-                [class.text-[#dae2fd]]="roomStore.memoryGridSize() !== opt.size"
+                class="min-h-[48px] rounded-xl border-2 text-xs font-extrabold transition-all"
+                [class.bg-[#0ea5e9]]="roomStore.memoryGridSize() === opt.size"
+                [class.border-[#0ea5e9]]="roomStore.memoryGridSize() === opt.size"
+                [class.text-white]="roomStore.memoryGridSize() === opt.size"
+                [class.bg-slate-50]="roomStore.memoryGridSize() !== opt.size"
+                [class.border-slate-200]="roomStore.memoryGridSize() !== opt.size"
+                [class.text-slate-700]="roomStore.memoryGridSize() !== opt.size"
               >
                 {{ opt.label }}
               </button>
@@ -142,20 +133,20 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
       <!-- Teams & Players Section -->
       <section class="flex-1 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-white">
+          <h2 class="text-base font-extrabold text-slate-900">
             קבוצות ושחקנים ({{ roomStore.players().length }})
           </h2>
         </div>
 
         @for (team of roomStore.teams(); track team.id) {
-          <div class="bg-[#171f33] border border-[#3e484f]/70 rounded-2xl p-4 space-y-3">
+          <div class="bg-white border-2 border-slate-200/90 rounded-2xl p-4 space-y-3 shadow-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span
-                  class="w-4 h-4 rounded-full shrink-0"
+                  class="w-4 h-4 rounded-full shrink-0 ring-2 ring-slate-100"
                   [style.background-color]="team.color"
                 ></span>
-                <h3 class="font-bold text-white text-base">{{ team.name }}</h3>
+                <h3 class="font-extrabold text-slate-900 text-base">{{ team.name }}</h3>
               </div>
 
               @if (roomStore.currentPlayerId(); as playerId) {
@@ -163,11 +154,13 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
                   type="button"
                   (click)="joinTeam(playerId, team.id)"
                   [disabled]="roomStore.currentPlayer()?.teamId === team.id"
-                  class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold transition-all active:scale-95"
-                  [class.bg-[#4edea3]/20]="roomStore.currentPlayer()?.teamId === team.id"
-                  [class.text-[#4edea3]]="roomStore.currentPlayer()?.teamId === team.id"
-                  [class.bg-[#38bdf8]]="roomStore.currentPlayer()?.teamId !== team.id"
-                  [class.text-[#00354a]]="roomStore.currentPlayer()?.teamId !== team.id"
+                  class="min-h-[44px] px-3.5 rounded-xl text-xs font-extrabold transition-all active:scale-95 border"
+                  [class.bg-emerald-50]="roomStore.currentPlayer()?.teamId === team.id"
+                  [class.border-emerald-200]="roomStore.currentPlayer()?.teamId === team.id"
+                  [class.text-emerald-700]="roomStore.currentPlayer()?.teamId === team.id"
+                  [class.bg-[#0ea5e9]]="roomStore.currentPlayer()?.teamId !== team.id"
+                  [class.border-[#0ea5e9]]="roomStore.currentPlayer()?.teamId !== team.id"
+                  [class.text-white]="roomStore.currentPlayer()?.teamId !== team.id"
                 >
                   {{ roomStore.currentPlayer()?.teamId === team.id ? 'בקבוצה זו ✓' : 'הצטרף' }}
                 </button>
@@ -177,16 +170,16 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
             <div class="flex flex-wrap gap-2">
               @for (player of playersInTeam(team.id); track player.id) {
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222a3d] text-xs font-semibold text-white"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800"
                 >
                   <span>{{ player.avatar }}</span>
                   <span>{{ player.nickname }}</span>
                   @if (player.isHost) {
-                    <span class="text-[#ffc174]" title="מארח">👑</span>
+                    <span class="text-[#f59e0b]" title="מארח">👑</span>
                   }
                 </span>
               } @empty {
-                <span class="text-xs text-[#87929a]">עדיין אין שחקנים בקבוצה</span>
+                <span class="text-xs text-slate-400">עדיין אין שחקנים בקבוצה</span>
               }
             </div>
           </div>
@@ -194,58 +187,19 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
 
         <!-- Unassigned Players -->
         @if (unassignedPlayers().length > 0) {
-          <div class="bg-[#131b2e] border border-dashed border-[#3e484f] rounded-2xl p-4 space-y-2">
-            <h3 class="text-xs font-bold text-[#ffc174]">ממתינים לשיבוץ לקבוצה</h3>
+          <div class="bg-amber-50/70 border-2 border-dashed border-amber-300 rounded-2xl p-4 space-y-2">
+            <h3 class="text-xs font-extrabold text-amber-800">ממתינים לשיבוץ לקבוצה</h3>
             <div class="flex flex-wrap gap-2">
               @for (player of unassignedPlayers(); track player.id) {
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222a3d] text-xs font-semibold text-white"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs font-bold text-slate-800"
                 >
                   <span>{{ player.avatar }}</span>
                   <span>{{ player.nickname }}</span>
                   @if (player.isHost) {
-                    <span class="text-[#ffc174]">👑</span>
+                    <span class="text-[#f59e0b]">👑</span>
                   }
                 </span>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- Host Create Team Form -->
-        @if (roomStore.isHost()) {
-          <div class="bg-[#171f33] border border-[#2d3449] rounded-2xl p-4 space-y-3">
-            <h3 class="text-xs font-bold text-[#8ed5ff]">הוספת קבוצה חדשה</h3>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                maxlength="16"
-                placeholder="שם קבוצה (לדוגמה: האריות)"
-                [ngModel]="newTeamName()"
-                (ngModelChange)="newTeamName.set($event)"
-                class="flex-1 min-h-[56px] rounded-xl bg-[#0b1326] border border-[#2d3449] px-3 text-sm text-white placeholder:text-[#87929a]"
-              />
-              <button
-                type="button"
-                [disabled]="newTeamName().trim().length < 2"
-                (click)="addTeam()"
-                class="min-h-[56px] px-4 rounded-xl bg-[#38bdf8] disabled:opacity-45 text-[#00354a] font-bold text-sm active:scale-95"
-              >
-                הוסף
-              </button>
-            </div>
-            <div class="flex items-center gap-2">
-              @for (c of teamColors; track c.hex) {
-                <button
-                  type="button"
-                  (click)="selectedTeamColor.set(c.hex)"
-                  [attr.aria-label]="'בחר צבע ' + c.name"
-                  class="w-9 h-9 rounded-full border-2 transition-transform"
-                  [style.background-color]="c.hex"
-                  [class.border-white]="selectedTeamColor() === c.hex"
-                  [class.scale-110]="selectedTeamColor() === c.hex"
-                  [class.border-transparent]="selectedTeamColor() !== c.hex"
-                ></button>
               }
             </div>
           </div>
@@ -254,7 +208,7 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
         @if (roomStore.error()) {
           <div
             role="alert"
-            class="rounded-2xl bg-[#93000a]/50 border border-[#ffb4ab]/40 px-4 py-3 text-xs font-semibold text-[#ffdad6]"
+            class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-bold text-rose-700"
           >
             {{ roomStore.error() }}
           </div>
@@ -262,19 +216,28 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
       </section>
 
       <!-- Bottom Action -->
-      <footer class="pb-2">
+      <footer class="pb-2 space-y-2.5">
         @if (roomStore.isHost()) {
           <button
             type="button"
-            [disabled]="!canStartGame() || isStarting()"
+            [disabled]="!canStartGame() || isStarting() || isDeleting()"
             (click)="startGame()"
-            class="w-full min-h-[60px] rounded-2xl bg-[#4edea3] hover:bg-[#6ffbbe] disabled:opacity-45 disabled:cursor-not-allowed text-[#003824] font-extrabold text-base shadow-lg shadow-[#4edea3]/20 active:scale-[0.98] transition-all"
+            class="w-full min-h-[60px] rounded-2xl bg-[#10b981] hover:bg-[#059669] disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all"
           >
             {{ isStarting() ? 'מזניק משחק...' : 'התחל משחק! 🎮' }}
           </button>
+
+          <button
+            type="button"
+            [disabled]="isDeleting() || isStarting()"
+            (click)="deleteRoom()"
+            class="w-full min-h-[48px] rounded-2xl bg-rose-50 hover:bg-rose-100 disabled:opacity-45 border border-rose-200 text-rose-700 font-bold text-sm active:scale-[0.98] transition-all"
+          >
+            {{ isDeleting() ? 'מוחק חדר...' : 'מחק חדר' }}
+          </button>
         } @else {
           <div
-            class="w-full min-h-[56px] rounded-2xl bg-[#171f33] border border-[#2d3449] flex items-center justify-center text-sm font-semibold text-[#bdc8d1]"
+            class="w-full min-h-[56px] rounded-2xl bg-white border-2 border-slate-200 flex items-center justify-center text-sm font-bold text-slate-600"
           >
             ממתין שמארח החדר יתחיל את המשחק...
           </div>
@@ -289,14 +252,15 @@ export class LiveLobbyComponent implements OnInit {
   protected readonly roomStore = inject(RoomStoreService);
   protected readonly realtime = inject(SupabaseRealtimeService);
   protected readonly audio = inject(AudioService);
+  private readonly auth = inject(SupabaseAuthService);
 
   protected readonly teamColors = TEAM_COLOR_OPTIONS;
   protected readonly room = this.roomStore.room;
 
   protected readonly newTeamName = signal('');
   protected readonly selectedTeamColor = signal<string>(TEAM_COLOR_OPTIONS[0].hex);
-  protected readonly copiedCode = signal(false);
   protected readonly isStarting = signal(false);
+  protected readonly isDeleting = signal(false);
 
   protected readonly currentModeLabel = computed(() => {
     const mode = this.room()?.gameMode;
@@ -322,6 +286,12 @@ export class LiveLobbyComponent implements OnInit {
         void this.router.navigate(['/play', currentRoom.id]);
       }
     });
+
+    effect(() => {
+      if (this.roomStore.roomDeleted()) {
+        void this.leaveLobby();
+      }
+    });
   }
 
   async ngOnInit(): Promise<void> {
@@ -336,14 +306,6 @@ export class LiveLobbyComponent implements OnInit {
 
   protected playersInTeam(teamId: string): readonly PlayerDto[] {
     return this.roomStore.players().filter((p) => p.teamId === teamId);
-  }
-
-  protected async copyCode(code: string): Promise<void> {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(code);
-      this.copiedCode.set(true);
-      setTimeout(() => this.copiedCode.set(false), 2000);
-    }
   }
 
   protected async addTeam(): Promise<void> {
@@ -398,8 +360,31 @@ export class LiveLobbyComponent implements OnInit {
     }
   }
 
+  protected async deleteRoom(): Promise<void> {
+    if (!this.roomId || this.isDeleting()) {
+      return;
+    }
+
+    this.isDeleting.set(true);
+    try {
+      const session = await this.auth.ensureAnonymousSession();
+      const authUserId = session?.user?.id;
+      if (!authUserId) {
+        return;
+      }
+
+      const ok = await this.roomStore.deleteRoom(this.roomId, authUserId);
+      if (ok) {
+        this.audio.playEffect('tick');
+        await this.router.navigate(['/rooms']);
+      }
+    } finally {
+      this.isDeleting.set(false);
+    }
+  }
+
   protected async leaveLobby(): Promise<void> {
     await this.roomStore.leaveRoom();
-    await this.router.navigate(['/']);
+    await this.router.navigate(['/rooms']);
   }
 }

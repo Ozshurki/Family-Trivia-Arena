@@ -24,18 +24,18 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
         @for (team of roomStore.teams(); track team.id) {
           @let teamState = getBombTeamState(team.id);
           <div
-            class="bg-[#171f33] border-2 rounded-2xl p-3 space-y-1 transition-all"
+            class="bg-white border-2 rounded-2xl p-3 space-y-1 transition-all shadow-xs"
             [style.border-color]="bombState()?.holderTeamId === team.id ? '#f59e0b' : team.color"
             [class.opacity-50]="teamState?.isEliminated"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm text-white truncate">{{ team.name }}</span>
-              <span class="text-xs font-extrabold text-[#8ed5ff]">{{ team.score }}</span>
+              <span class="font-extrabold text-sm text-slate-900 truncate">{{ team.name }}</span>
+              <span class="text-xs font-extrabold text-sky-600">{{ team.score }}</span>
             </div>
             <div class="flex items-center justify-between text-xs">
               <span>{{ formatLives(teamState?.lives ?? 0) }}</span>
               @if (bombState()?.holderTeamId === team.id) {
-                <span class="text-[#ffc174] font-extrabold animate-pulse">💣 מחזיקה</span>
+                <span class="text-amber-700 font-extrabold animate-pulse">💣 מחזיקה</span>
               }
             </div>
           </div>
@@ -58,36 +58,36 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
       @if (bombState(); as state) {
         <section
           aria-label="טיימר פצצה"
-          class="bg-[#171f33] border border-[#f59e0b]/50 rounded-3xl p-4 space-y-3 shadow-xl"
+          class="bg-gradient-to-b from-amber-50/80 to-white border-2 border-amber-300 rounded-3xl p-4 space-y-3 shadow-[0_10px_28px_rgba(245,158,11,0.12)]"
         >
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-[#ffc174]">סבב {{ state.roundNumber }} / {{ state.maxRounds }}</span>
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span class="text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">סבב {{ state.roundNumber }} / {{ state.maxRounds }}</span>
             <span
               class="text-lg font-extrabold font-mono"
-              [class.text-[#ffb4ab]]="remainingSeconds() <= 5"
+              [class.text-rose-600]="remainingSeconds() <= 5"
               [class.animate-pulse]="remainingSeconds() <= 5"
-              [class.text-white]="remainingSeconds() > 5"
+              [class.text-slate-900]="remainingSeconds() > 5"
             >
               {{ remainingSeconds() }}s 💣
             </span>
           </div>
 
           <!-- Burning Fuse Progress Bar -->
-          <div class="w-full h-4 rounded-full bg-[#0b1326] overflow-hidden border border-[#2d3449] p-0.5">
+          <div class="w-full h-4 rounded-full bg-slate-100 overflow-hidden border border-slate-200 p-0.5">
             <div
               class="h-full rounded-full transition-all duration-200"
               [style.width.%]="fusePercent()"
-              [class.bg-[#4edea3]]="remainingSeconds() > 12"
+              [class.bg-[#10b981]]="remainingSeconds() > 12"
               [class.bg-[#f59e0b]]="remainingSeconds() <= 12 && remainingSeconds() > 5"
-              [class.bg-[#ff5449]]="remainingSeconds() <= 5"
+              [class.bg-[#f43f5e]]="remainingSeconds() <= 5"
             ></div>
           </div>
 
           <!-- Streak Progress to Pass Bomb -->
           <div class="space-y-1.5 pt-1">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-[#bdc8d1] font-semibold">רצף להעברת הפצצה</span>
-              <span class="font-extrabold text-[#4edea3]">
+              <span class="text-slate-600 font-bold">רצף להעברת הפצצה</span>
+              <span class="font-extrabold text-emerald-700">
                 {{ state.currentStreak }} / {{ state.streakTarget }}
               </span>
             </div>
@@ -95,8 +95,8 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
               @for (step of streakSteps(); track step) {
                 <div
                   class="h-2.5 rounded-full transition-all"
-                  [class.bg-[#4edea3]]="step <= state.currentStreak"
-                  [class.bg-[#222a3d]]="step > state.currentStreak"
+                  [class.bg-[#10b981]]="step <= state.currentStreak"
+                  [class.bg-slate-200]="step > state.currentStreak"
                 ></div>
               }
             </div>
@@ -108,15 +108,15 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
       @if (roomStore.room()?.status === 'duel') {
         <section
           aria-label="דו-קרב בזק"
-          class="bg-[#171f33] border-2 border-[#f59e0b] rounded-3xl p-5 space-y-4 text-center shadow-2xl"
+          class="bg-white border-2 border-[#f59e0b] rounded-3xl p-5 space-y-4 text-center shadow-xl"
         >
           <span
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f59e0b]/20 text-[#ffc174] text-xs font-extrabold"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold"
           >
             ⚡ דו-קרב בזק (ראשון ל־{{ flashTarget() }}) לגניבת שניות!
           </span>
 
-          <div class="text-3xl font-extrabold text-white">
+          <div class="text-3xl font-extrabold text-slate-900">
             {{ flashHits() }} / {{ flashTarget() }}
           </div>
 
@@ -124,19 +124,19 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
             type="button"
             [disabled]="isResolvingDuel()"
             (click)="registerFlashHit()"
-            class="w-full min-h-[64px] rounded-2xl bg-[#f59e0b] hover:bg-[#ffc174] disabled:opacity-50 text-[#472a00] font-extrabold text-lg shadow-lg active:scale-95 transition-all"
+            class="w-full min-h-[64px] rounded-2xl bg-[#f59e0b] hover:bg-[#d97706] disabled:opacity-50 text-white font-extrabold text-lg shadow-lg shadow-amber-500/25 active:scale-95 transition-all"
           >
             {{ isResolvingDuel() ? 'גונב שניות...' : 'פגיעת בזק! ⚡' }}
           </button>
         </section>
       } @else if (roomStore.room()?.status === 'active') {
         @if (!isMyTeamHolding()) {
-          <div class="bg-[#171f33] border border-[#2d3449] rounded-2xl p-5 text-center space-y-1">
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 text-center space-y-1 shadow-xs">
             <div class="text-3xl">👀</div>
-            <p class="text-sm font-bold text-white">
+            <p class="text-sm font-extrabold text-slate-900">
               הפצצה כרגע אצל {{ holdingTeamName() }}
             </p>
-            <p class="text-xs text-[#bdc8d1]">התכוננו — היא עלולה לעבור אליכם בכל רגע!</p>
+            <p class="text-xs text-slate-600">התכוננו — היא עלולה לעבור אליכם בכל רגע!</p>
           </div>
         } @else if (activeQuestion(); as question) {
           <app-question-card
@@ -152,7 +152,7 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
               type="button"
               [disabled]="isDispatching()"
               (click)="drawQuestion()"
-              class="w-full min-h-[60px] rounded-2xl bg-[#38bdf8] hover:bg-[#8ed5ff] disabled:opacity-50 text-[#00354a] font-extrabold text-base shadow-lg active:scale-[0.98] transition-all"
+              class="w-full min-h-[60px] rounded-2xl bg-[#0ea5e9] hover:bg-[#0284c7] disabled:opacity-50 text-white font-extrabold text-base shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all"
             >
               שאלת טריוויה מהירה 🎯
             </button>

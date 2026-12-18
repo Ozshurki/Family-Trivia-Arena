@@ -17,6 +17,15 @@ internal sealed class FakeRoomRepository : IRoomRepository
     public Task<Room?> GetByCodeAsync(string code, CancellationToken cancellationToken = default) =>
         Task.FromResult(Rooms.Values.FirstOrDefault(r => r.Code == code));
 
+    public Task<IReadOnlyList<Room>> GetLobbyRoomsAsync(CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Room> lobby = Rooms.Values
+            .Where(r => r.Status == RoomStatus.Lobby)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToList();
+        return Task.FromResult(lobby);
+    }
+
     public Task<IReadOnlyList<Room>> GetActiveRoomsAsync(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<Room> active = Rooms.Values
@@ -67,6 +76,27 @@ internal sealed class FakeRoomRepository : IRoomRepository
     {
         RoundTurns.Add(turn);
         return Task.CompletedTask;
+    }
+
+    public Task DeleteRoomAsync(Guid roomId, CancellationToken cancellationToken = default)
+    {
+        Rooms.Remove(roomId);
+        return Task.CompletedTask;
+    }
+
+    public Task<int> DeleteRoomsCreatedBeforeAsync(DateTimeOffset cutoffUtc, CancellationToken cancellationToken = default)
+    {
+        var expiredIds = Rooms.Values
+            .Where(r => r.CreatedAt < cutoffUtc)
+            .Select(r => r.Id)
+            .ToList();
+
+        foreach (var id in expiredIds)
+        {
+            Rooms.Remove(id);
+        }
+
+        return Task.FromResult(expiredIds.Count);
     }
 }
 

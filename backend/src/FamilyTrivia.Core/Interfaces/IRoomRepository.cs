@@ -9,6 +9,7 @@ public interface IRoomRepository
 {
     Task<Room?> GetByIdAsync(Guid roomId, CancellationToken cancellationToken = default);
     Task<Room?> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Room>> GetLobbyRoomsAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Room>> GetActiveRoomsAsync(CancellationToken cancellationToken = default);
     Task<Room> CreateAsync(Room room, CancellationToken cancellationToken = default);
     Task UpdateAsync(Room room, CancellationToken cancellationToken = default);
@@ -17,4 +18,6 @@ public interface IRoomRepository
     Task<Player> AddPlayerAsync(Player player, CancellationToken cancellationToken = default);
     Task UpdatePlayerTeamAsync(Guid playerId, Guid? teamId, CancellationToken cancellationToken = default);
     Task AddRoundTurnAsync(RoundTurn turn, CancellationToken cancellationToken = default);
+    Task DeleteRoomAsync(Guid roomId, CancellationToken cancellationToken = default);
+    Task<int> DeleteRoomsCreatedBeforeAsync(DateTimeOffset cutoffUtc, CancellationToken cancellationToken = default);
 }

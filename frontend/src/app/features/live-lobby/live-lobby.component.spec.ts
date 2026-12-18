@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import type { RoomStateDto } from '../../core/models/room.models';
 import { AudioService } from '../../core/services/audio.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
+import { SupabaseAuthService } from '../../core/services/supabase-auth.service';
 import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
 import { LiveLobbyComponent } from './live-lobby.component';
 
@@ -67,6 +68,12 @@ describe('LiveLobbyComponent', () => {
           }
         },
         {
+          provide: SupabaseAuthService,
+          useValue: {
+            ensureAnonymousSession: vi.fn().mockResolvedValue({ user: { id: 'anon-uid-1' } })
+          }
+        },
+        {
           provide: RoomStoreService,
           useValue: {
             room: roomSignal.asReadonly(),
@@ -76,7 +83,9 @@ describe('LiveLobbyComponent', () => {
             currentPlayer: () => roomSignal()?.players[0] ?? null,
             isHost: () => true,
             enableAgeCaptureChallenges: () => false,
+            roomDeleted: () => false,
             error: () => null,
+            deleteRoom: vi.fn().mockResolvedValue(true),
             loadRoom: loadRoomMock,
             createTeam: vi.fn(),
             assignPlayerToTeam: vi.fn(),

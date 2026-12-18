@@ -35,6 +35,9 @@ public sealed class SupabaseRoomRepository : IRoomRepository
         return rows.FirstOrDefault();
     }
 
+    public Task<IReadOnlyList<Room>> GetLobbyRoomsAsync(CancellationToken cancellationToken = default) =>
+        FetchRoomsAsync("rest/v1/rooms?status=eq.lobby&order=created_at.desc&select=*,teams(*),players(*)", cancellationToken);
+
     public Task<IReadOnlyList<Room>> GetActiveRoomsAsync(CancellationToken cancellationToken = default) =>
         FetchRoomsAsync("rest/v1/rooms?status=in.(active,duel,champion_duel)&select=*,teams(*),players(*)", cancellationToken);
 
@@ -159,6 +162,30 @@ public sealed class SupabaseRoomRepository : IRoomRepository
 
         using var response = await _httpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteRoomAsync(Guid roomId, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, $"rest/v1/rooms?id=eq.{roomId}");
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<int> DeleteRoomsCreatedBeforeAsync(
+        DateTimeOffset cutoffUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var cutoffIso = Uri.EscapeDataString(cutoffUtc.UtcDateTime.ToString("O"));
+        using var request = new HttpRequestMessage(HttpMethod.Delete, $"rest/v1/rooms?created_at=lt.{cutoffIso}");
+        request.Headers.Add("Prefer", "return=representation");
+
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var deleted = await response.Content.ReadFromJsonAsync<List<RoomRow>>(
+            SupabaseHttpHelpers.JsonOptions,
+            cancellationToken);
+        return deleted?.Count ?? 0;
     }
 
     private async Task<IReadOnlyList<Room>> FetchRoomsAsync(string uri, CancellationToken cancellationToken)

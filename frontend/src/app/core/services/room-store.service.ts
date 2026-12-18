@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { Subscription, firstValueFrom } from 'rxjs';
 import type { PlayerRecord, RoomRecord, TeamRecord } from '../models/realtime.models';
@@ -6,6 +7,7 @@ import { RoomApiService } from './room-api.service';
 import { SupabaseRealtimeService } from './supabase-realtime.service';
 
 const PLAYER_ID_STORAGE_KEY = 'fta_current_player_id';
+const PLAYER_NICKNAME_STORAGE_KEY = 'fta_player_nickname';
 
 /**
  * Signal-based store holding the active room, teams, players, and current player identity.
@@ -20,13 +22,17 @@ export class RoomStoreService implements OnDestroy {
 
   private readonly roomState = signal<RoomStateDto | null>(null);
   private readonly currentPlayerIdState = signal<string | null>(this.readStoredPlayerId());
+  private readonly playerNicknameState = signal<string>(this.readStoredNickname());
   private readonly loadingState = signal(false);
   private readonly errorState = signal<string | null>(null);
+  private readonly roomDeletedState = signal(false);
 
   readonly room = this.roomState.asReadonly();
   readonly currentPlayerId = this.currentPlayerIdState.asReadonly();
+  readonly playerNickname = this.playerNicknameState.asReadonly();
   readonly isLoading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
+  readonly roomDeleted = this.roomDeletedState.asReadonly();
 
   readonly teams = computed<readonly TeamDto[]>(() => this.roomState()?.teams ?? []);
   readonly players = computed<readonly PlayerDto[]>(() => this.roomState()?.players ?? []);
@@ -62,6 +68,25 @@ export class RoomStoreService implements OnDestroy {
     }
   });
 
+  setPlayerNickname(nickname: string): void {
+    const trimmed = nickname.trim();
+    this.playerNicknameState.set(trimmed);
+    if (typeof localStorage !== 'undefined') {
+      if (trimmed) {
+        localStorage.setItem(PLAYER_NICKNAME_STORAGE_KEY, trimmed);
+      } else {
+        localStorage.removeItem(PLAYER_NICKNAME_STORAGE_KEY);
+      }
+    }
+  }
+
+  private readStoredNickname(): string {
+    if (typeof localStorage === 'undefined') {
+      return '';
+    }
+    return localStorage.getItem(PLAYER_NICKNAME_STORAGE_KEY) ?? '';
+  }
+
   setCurrentPlayerId(playerId: string | null): void {
     this.currentPlayerIdState.set(playerId);
     if (typeof localStorage !== 'undefined') {
@@ -77,6 +102,7 @@ export class RoomStoreService implements OnDestroy {
     this.ensureRealtimeListeners();
     this.loadingState.set(true);
     this.errorState.set(null);
+    this.roomDeletedState.set(false);
 
     try {
       const state = await firstValueFrom(this.roomApi.getRoomState(roomId));
@@ -84,7 +110,7 @@ export class RoomStoreService implements OnDestroy {
       await this.realtime.joinRoom(roomId);
       return state;
     } catch (err) {
-      this.errorState.set(err instanceof Error ? err.message : 'טעינת החדר נכשלה');
+      this.errorState.set(this.extractErrorMessage(err, 'טעינת החדר נכשלה'));
       return null;
     } finally {
       this.loadingState.set(false);
@@ -98,7 +124,7 @@ export class RoomStoreService implements OnDestroy {
       this.upsertTeam(created);
       return created;
     } catch (err) {
-      this.errorState.set(err instanceof Error ? err.message : 'יצירת הקבוצה נכשלה');
+      this.errorState.set(this.extractErrorMessage(err, 'יצירת הקבוצה נכשלה'));
       return null;
     }
   }
@@ -118,7 +144,7 @@ export class RoomStoreService implements OnDestroy {
       });
       return true;
     } catch (err) {
-      this.errorState.set(err instanceof Error ? err.message : 'שיבוץ השחקן נכשל');
+      this.errorState.set(this.extractErrorMessage(err, 'שיבוץ השחקן נכשל'));
       return false;
     }
   }
@@ -150,7 +176,7 @@ export class RoomStoreService implements OnDestroy {
       );
       return true;
     } catch (err) {
-      this.errorState.set(err instanceof Error ? err.message : 'עדכון ההגדרות נכשל');
+      this.errorState.set(this.extractErrorMessage(err, 'עדכון ההגדרות נכשל'));
       return false;
     }
   }
@@ -161,7 +187,7 @@ export class RoomStoreService implements OnDestroy {
       await firstValueFrom(this.roomApi.startGame(roomId));
       return true;
     } catch (err) {
-      this.errorState.set(err instanceof Error ? err.message : 'התחלת המשחק נכשלה');
+      this.errorState.set(this.extractErrorMessage(err, 'התחלת המשחק נכשלה'));
       return false;
     }
   }
@@ -182,6 +208,44 @@ export class RoomStoreService implements OnDestroy {
     this.roomState.set(state);
   }
 
+  async deleteRoom(roomId: string, authUserId: string): Promise<boolean> {
+    this.errorState.set(null);
+    try {
+      await firstValueFrom(this.roomApi.deleteRoom(roomId, authUserId));
+      await this.leaveRoom();
+      return true;
+    } catch (err) {
+      this.errorState.set(this.extractErrorMessage(err, 'מחיקת החדר נכשלה'));
+      return false;
+    }
+  }
+
+  private extractErrorMessage(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) {
+        return 'לא ניתן להתחבר לשרת המשחק (ודא שה-Backend פועל).';
+      }
+      const serverMsg =
+        typeof err.error === 'object' && err.error !== null && 'message' in err.error
+          ? String((err.error as { message: unknown }).message)
+          : '';
+      if (serverMsg.includes('requires exactly 2 players per team')) {
+        return 'מצב מרוץ המפה (2v2) דורש בדיוק 2 שחקנים בכל קבוצה (סה״כ 4 שחקנים).';
+      }
+      if (serverMsg.includes('requires exactly 2 teams')) {
+        return 'מצב מרוץ המפה (2v2) דורש בדיוק 2 קבוצות.';
+      }
+      if (serverMsg.includes('requires at least 2 teams')) {
+        return 'המשחק דורש לפחות 2 קבוצות.';
+      }
+      if (serverMsg.includes('only be started from lobby')) {
+        return 'המשחק כבר התחיל או הסתיים.';
+      }
+      return serverMsg || `${fallback} (שגיאה ${err.status})`;
+    }
+    return err instanceof Error ? err.message : fallback;
+  }
+
   async leaveRoom(): Promise<void> {
     await this.realtime.leaveRoom();
     this.roomState.set(null);
@@ -199,7 +263,10 @@ export class RoomStoreService implements OnDestroy {
 
     this.subscriptions.add(
       this.realtime.roomChanges$.subscribe((change) => {
-        if (change.newRecord) {
+        if (change.eventType === 'DELETE') {
+          this.roomDeletedState.set(true);
+          this.roomState.set(null);
+        } else if (change.newRecord) {
           this.applyRoomRecord(change.newRecord);
         }
       })

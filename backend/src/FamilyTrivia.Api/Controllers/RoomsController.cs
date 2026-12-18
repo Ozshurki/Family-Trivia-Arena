@@ -46,6 +46,14 @@ public sealed class RoomsController : ControllerBase
         }
     }
 
+    [HttpGet("available")]
+    public async Task<ActionResult<IReadOnlyList<AvailableRoomDto>>> GetAvailableRooms(
+        CancellationToken cancellationToken)
+    {
+        var rooms = await _roomManager.GetAvailableRoomsAsync(cancellationToken);
+        return Ok(rooms);
+    }
+
     [HttpGet("{roomId:guid}")]
     public async Task<ActionResult<RoomStateDto>> GetRoomState(
         Guid roomId,
@@ -53,6 +61,27 @@ public sealed class RoomsController : ControllerBase
     {
         var state = await _roomManager.GetRoomStateAsync(roomId, cancellationToken);
         return state is null ? NotFound() : Ok(state);
+    }
+
+    [HttpDelete("{roomId:guid}")]
+    public async Task<IActionResult> DeleteRoom(
+        Guid roomId,
+        [FromQuery] Guid authUserId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _roomManager.DeleteRoomAsync(roomId, authUserId, cancellationToken);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
     }
 
     [HttpPost("{roomId:guid}/teams")]

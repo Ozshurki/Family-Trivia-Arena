@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<GameOrchestrator>();
 
         services.AddHostedService<GameTimerBackgroundService>();
+        services.AddHostedService<DailyRoomCleanupBackgroundService>();
 
         return services;
     }

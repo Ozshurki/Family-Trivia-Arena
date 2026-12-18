@@ -11,6 +11,8 @@ import { QuickJoinComponent } from './quick-join.component';
 describe('QuickJoinComponent', () => {
   let unlockAudioMock: ReturnType<typeof vi.fn>;
   let ensureSessionMock: ReturnType<typeof vi.fn>;
+  let getAvailableRoomsMock: ReturnType<typeof vi.fn>;
+  let deleteRoomMock: ReturnType<typeof vi.fn>;
   let joinRoomMock: ReturnType<typeof vi.fn>;
   let createRoomMock: ReturnType<typeof vi.fn>;
   let setPlayerIdMock: ReturnType<typeof vi.fn>;
@@ -19,6 +21,22 @@ describe('QuickJoinComponent', () => {
   beforeEach(async () => {
     unlockAudioMock = vi.fn().mockResolvedValue(true);
     ensureSessionMock = vi.fn().mockResolvedValue({ user: { id: 'anon-uid-1' } });
+    getAvailableRoomsMock = vi.fn().mockReturnValue(
+      of([
+        {
+          roomId: 'room-100',
+          code: '5544',
+          gameMode: 'territories',
+          createdAt: '2026-12-18T12:00:00Z',
+          hostAuthUserId: 'anon-uid-1',
+          players: [
+            { id: 'p-1', nickname: 'אבא', avatar: '🦁', ageGroup: 'adults', isHost: true },
+            { id: 'p-2', nickname: 'נועם', avatar: '🦊', ageGroup: 'kids', isHost: false }
+          ]
+        }
+      ])
+    );
+    deleteRoomMock = vi.fn().mockReturnValue(of(void 0));
     joinRoomMock = vi.fn().mockReturnValue(
       of({
         roomId: 'room-100',
@@ -59,6 +77,8 @@ describe('QuickJoinComponent', () => {
         {
           provide: RoomApiService,
           useValue: {
+            getAvailableRooms: getAvailableRoomsMock,
+            deleteRoom: deleteRoomMock,
             joinRoom: joinRoomMock,
             createRoom: createRoomMock
           }
@@ -79,32 +99,35 @@ describe('QuickJoinComponent', () => {
     }).compileComponents();
   });
 
-  it('should render join form and unlock audio + join room on submit', async () => {
+  it('should display available rooms with their players and join directly via הצטרף button without room code', async () => {
     const fixture = TestBed.createComponent(QuickJoinComponent);
     await fixture.whenStable();
+    fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const codeInput = compiled.querySelector('#roomCodeInput') as HTMLInputElement;
-    const nicknameInput = compiled.querySelector('#nicknameInput') as HTMLInputElement;
-    expect(codeInput).toBeTruthy();
-    expect(nicknameInput).toBeTruthy();
+    expect(compiled.querySelector('#roomCodeInput')).toBeNull();
+    expect(getAvailableRoomsMock).toHaveBeenCalledOnce();
+    expect(compiled.textContent).toContain('אבא');
+    expect(compiled.textContent).toContain('נועם');
 
-    codeInput.value = '1234';
-    codeInput.dispatchEvent(new Event('input'));
-    nicknameInput.value = 'דנה';
+    const nicknameInput = compiled.querySelector('#nicknameInput') as HTMLInputElement;
+    expect(nicknameInput).toBeTruthy();
+    nicknameInput.value = 'יעל';
     nicknameInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    const submitBtn = compiled.querySelector('footer button') as HTMLButtonElement;
-    expect(submitBtn.disabled).toBe(false);
-    submitBtn.click();
+    const joinBtn = Array.from(compiled.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'הצטרף'
+    ) as HTMLButtonElement;
+    expect(joinBtn).toBeTruthy();
+    expect(joinBtn.disabled).toBe(false);
+    joinBtn.click();
     await fixture.whenStable();
 
     expect(unlockAudioMock).toHaveBeenCalledOnce();
-    expect(ensureSessionMock).toHaveBeenCalledOnce();
     expect(joinRoomMock).toHaveBeenCalledWith({
-      code: '1234',
-      nickname: 'דנה',
+      roomId: 'room-100',
+      nickname: 'יעל',
       avatar: '🦁',
       ageGroup: 'kids',
       authUserId: 'anon-uid-1'
@@ -131,5 +154,22 @@ describe('QuickJoinComponent', () => {
     fixture.detectChanges();
 
     expect(compiled.textContent).toContain('enable_age_capture_challenges');
+  });
+
+  it('should show delete button for rooms created by current user and call deleteRoom', async () => {
+    const fixture = TestBed.createComponent(QuickJoinComponent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const deleteBtn = Array.from(compiled.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'מחק חדר'
+    );
+    expect(deleteBtn).toBeTruthy();
+
+    deleteBtn?.click();
+    await fixture.whenStable();
+
+    expect(deleteRoomMock).toHaveBeenCalledWith('room-100', 'anon-uid-1');
   });
 });

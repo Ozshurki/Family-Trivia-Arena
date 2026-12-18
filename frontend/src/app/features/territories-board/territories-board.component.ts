@@ -27,14 +27,14 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
       <section aria-label="לוח ניקוד" class="grid grid-cols-2 gap-2.5">
         @for (team of roomStore.teams(); track team.id) {
           <div
-            class="bg-[#171f33] border rounded-2xl p-3 flex items-center justify-between gap-2"
+            class="bg-white border-2 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-xs"
             [style.border-color]="team.color"
           >
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-lg shrink-0" aria-hidden="true">{{ getTeamEmoji(team.id) }}</span>
-              <span class="font-bold text-sm text-white truncate">{{ team.name }}</span>
+              <span class="font-extrabold text-sm text-slate-900 truncate">{{ team.name }}</span>
             </div>
-            <span class="font-extrabold text-base text-[#8ed5ff] shrink-0">{{ team.score }}</span>
+            <span class="font-extrabold text-base text-sky-600 shrink-0">{{ team.score }}</span>
           </div>
         }
       </section>
@@ -53,10 +53,10 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
 
       <!-- 4x4 Territories Grid -->
       @if (boardState(); as board) {
-        <section aria-label="מפת הטריטוריות" class="bg-[#171f33] border border-[#3e484f]/70 rounded-3xl p-3.5 shadow-xl">
+        <section aria-label="מפת הטריטוריות" class="bg-white border-2 border-slate-200/90 rounded-3xl p-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
           <div class="flex items-center justify-between mb-3 px-1">
-            <span class="text-xs font-bold text-[#8ed5ff]">מפת כיבוש (4×4) · לחץ על משבצת לכיבוש</span>
-            <span class="text-xs text-[#bdc8d1]">תור #{{ board.turnNumber }}</span>
+            <span class="text-xs font-extrabold text-sky-700">מפת כיבוש (4×4) · לחץ על משבצת לכיבוש</span>
+            <span class="text-xs font-bold text-slate-500">תור #{{ board.turnNumber }}</span>
           </div>
 
           <div class="grid grid-cols-4 gap-2">
@@ -67,24 +67,24 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
                 type="button"
                 [disabled]="disabled || isDispatching() || roomStore.room()?.status !== 'active'"
                 (click)="selectTileAndDrawQuestion(tile)"
-                class="aspect-square rounded-2xl border-2 flex flex-col items-center justify-center p-1 text-center transition-all relative active:scale-95 disabled:cursor-not-allowed"
-                [class.opacity-50]="cooldownSec > 0"
+                class="aspect-square rounded-2xl border-2 flex flex-col items-center justify-center p-1 text-center transition-all relative active:scale-95 disabled:cursor-not-allowed shadow-xs"
+                [class.opacity-55]="cooldownSec > 0"
                 [class.ring-4]="isWinningTile(tile.index)"
-                [class.ring-[#4edea3]]="isWinningTile(tile.index)"
+                [class.ring-[#10b981]]="isWinningTile(tile.index)"
                 [class.animate-pulse]="isWinningTile(tile.index)"
                 [class.ring-2]="!isWinningTile(tile.index) && selectedTileIndex() === tile.index && localQuestion() !== null"
-                [class.ring-[#38bdf8]]="!isWinningTile(tile.index) && selectedTileIndex() === tile.index && localQuestion() !== null"
+                [class.ring-[#0ea5e9]]="!isWinningTile(tile.index) && selectedTileIndex() === tile.index && localQuestion() !== null"
                 [style.background-color]="tileBackground(tile)"
                 [style.border-color]="tileBorder(tile)"
                 [attr.data-tile-index]="tile.index"
                 [attr.aria-label]="'משבצת ' + (tile.index + 1)"
               >
-                <span class="text-[10px] font-bold text-white/75 absolute top-1 right-1.5">
+                <span class="text-[10px] font-extrabold text-slate-600 absolute top-1 right-1.5">
                   {{ tile.index + 1 }}
                 </span>
 
                 @if (cooldownSec > 0) {
-                  <span class="text-xs font-extrabold text-[#ffb4ab]">⏳ {{ cooldownSec }}s</span>
+                  <span class="text-xs font-extrabold text-rose-600">⏳ {{ cooldownSec }}s</span>
                 } @else if (tile.ownerTeamId) {
                   <span class="text-2xl leading-none" [attr.aria-label]="'בבעלות קבוצה'">
                     {{ getTeamEmoji(tile.ownerTeamId) }}
@@ -123,7 +123,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
         @if (localQuestion(); as question) {
           <div class="space-y-2">
             @if (selectedTileIndex() !== null) {
-              <div class="rounded-2xl bg-[#222a3d] border border-[#38bdf8]/40 px-4 py-2 text-center text-xs font-bold text-[#8ed5ff]">
+              <div class="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2 text-center text-xs font-extrabold text-sky-700">
                 מתמודדים על משבצת #{{ (selectedTileIndex() ?? 0) + 1 }}
               </div>
             }
@@ -140,12 +140,12 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
           @if (wrongAnswerNotice(); as notice) {
             <div
               role="status"
-              class="rounded-2xl bg-[#93000a]/45 border border-[#ffb4ab]/40 px-4 py-2 text-center text-xs font-extrabold text-[#ffdad6]"
+              class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-2 text-center text-xs font-extrabold text-rose-700"
             >
               {{ notice }}
             </div>
           }
-          <div class="rounded-2xl bg-[#171f33] border border-[#2d3449] px-4 py-3 text-center text-xs font-bold text-[#8ed5ff]">
+          <div class="rounded-2xl bg-white border-2 border-slate-200 px-4 py-3 text-center text-xs font-extrabold text-sky-700 shadow-xs">
             בחרו משבצת פנויה או משבצת יריב על המפה כדי לפתוח שאלה לכיבוש 🎯
           </div>
         }
@@ -265,18 +265,18 @@ export class TerritoriesBoardComponent implements OnInit, OnDestroy {
 
   protected tileBackground(tile: TerritoryTileState): string {
     if (!tile.ownerTeamId) {
-      return '#0b1326';
+      return tile.isBonus ? '#fffbeb' : '#f8fafc';
     }
     const team = this.roomStore.teams().find((t) => t.id === tile.ownerTeamId);
-    return team ? `${team.color}33` : '#222a3d';
+    return team ? `${team.color}24` : '#f0f9ff';
   }
 
   protected tileBorder(tile: TerritoryTileState): string {
     if (!tile.ownerTeamId) {
-      return tile.isBonus ? '#ffc174' : '#2d3449';
+      return tile.isBonus ? '#f59e0b' : '#cbd5e1';
     }
     const team = this.roomStore.teams().find((t) => t.id === tile.ownerTeamId);
-    return team?.color ?? '#38bdf8';
+    return team?.color ?? '#0ea5e9';
   }
 
   protected isTileShielded(tile: TerritoryTileState): boolean {

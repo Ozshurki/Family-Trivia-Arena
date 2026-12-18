@@ -67,14 +67,15 @@ public sealed class GameModesEndToEndFlowTests
             Guid.NewGuid()));
 
         var joined = await roomManager.JoinRoomAsync(new JoinRoomRequest(
-            created.Code,
+            created.RoomId,
             "נועם",
             "🦊",
             AgeGroupType.Kids,
             Guid.NewGuid()));
 
-        var teamA = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("כחולים", "#38bdf8"));
-        var teamB = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("ירוקים", "#4edea3"));
+        var state = (await roomManager.GetRoomStateAsync(created.RoomId))!;
+        var teamA = state.Teams[0];
+        var teamB = state.Teams[1];
 
         await roomManager.AssignTeamAsync(created.RoomId, new AssignTeamRequest(created.HostPlayerId, teamA.Id));
         await roomManager.AssignTeamAsync(created.RoomId, new AssignTeamRequest(joined.PlayerId, teamB.Id));
@@ -103,10 +104,11 @@ public sealed class GameModesEndToEndFlowTests
         var created = await roomManager.CreateRoomAsync(new CreateRoomRequest(
             GameModeType.Bomb, "עוז", "🦁", AgeGroupType.Kids, Guid.NewGuid()));
         var joined = await roomManager.JoinRoomAsync(new JoinRoomRequest(
-            created.Code, "נועם", "🦊", AgeGroupType.Kids, Guid.NewGuid()));
+            created.RoomId, "נועם", "🦊", AgeGroupType.Kids, Guid.NewGuid()));
 
-        var teamA = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("כחולים", "#38bdf8"));
-        var teamB = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("אדומים", "#f97316"));
+        var state = (await roomManager.GetRoomStateAsync(created.RoomId))!;
+        var teamA = state.Teams[0];
+        var teamB = state.Teams[1];
         await roomManager.AssignTeamAsync(created.RoomId, new AssignTeamRequest(created.HostPlayerId, teamA.Id));
         await roomManager.AssignTeamAsync(created.RoomId, new AssignTeamRequest(joined.PlayerId, teamB.Id));
 
@@ -130,10 +132,11 @@ public sealed class GameModesEndToEndFlowTests
         var created = await roomManager.CreateRoomAsync(new CreateRoomRequest(
             GameModeType.Monsters, "עוז", "🦁", AgeGroupType.Kids, Guid.NewGuid()));
         var joined = await roomManager.JoinRoomAsync(new JoinRoomRequest(
-            created.Code, "נועם", "🦊", AgeGroupType.Kids, Guid.NewGuid()));
+            created.RoomId, "נועם", "🦊", AgeGroupType.Kids, Guid.NewGuid()));
 
-        var teamA = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("דרקונים", "#f97316"));
-        var teamB = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("צבים", "#4edea3"));
+        var state = (await roomManager.GetRoomStateAsync(created.RoomId))!;
+        var teamA = state.Teams[0];
+        var teamB = state.Teams[1];
         await roomManager.AssignTeamAsync(created.RoomId, new AssignTeamRequest(created.HostPlayerId, teamA.Id));
         await roomManager.AssignTeamAsync(created.RoomId, new AssignTeamRequest(joined.PlayerId, teamB.Id));
 
@@ -169,12 +172,13 @@ public sealed class GameModesEndToEndFlowTests
 
         var p1 = await roomManager.CreateRoomAsync(new CreateRoomRequest(
             GameModeType.MapRace, "עוז", "🦁", AgeGroupType.Adults, Guid.NewGuid()));
-        var p2 = await roomManager.JoinRoomAsync(new JoinRoomRequest(p1.Code, "מאיה", "🐼", AgeGroupType.Kids, Guid.NewGuid()));
-        var p3 = await roomManager.JoinRoomAsync(new JoinRoomRequest(p1.Code, "נועם", "🦊", AgeGroupType.Teens, Guid.NewGuid()));
-        var p4 = await roomManager.JoinRoomAsync(new JoinRoomRequest(p1.Code, "דני", "🐯", AgeGroupType.Kids, Guid.NewGuid()));
+        var p2 = await roomManager.JoinRoomAsync(new JoinRoomRequest(p1.RoomId, "מאיה", "🐼", AgeGroupType.Kids, Guid.NewGuid()));
+        var p3 = await roomManager.JoinRoomAsync(new JoinRoomRequest(p1.RoomId, "נועם", "🦊", AgeGroupType.Teens, Guid.NewGuid()));
+        var p4 = await roomManager.JoinRoomAsync(new JoinRoomRequest(p1.RoomId, "דני", "🐯", AgeGroupType.Kids, Guid.NewGuid()));
 
-        var teamA = await roomManager.CreateTeamAsync(p1.RoomId, new CreateTeamRequest("כחולים", "#38bdf8"));
-        var teamB = await roomManager.CreateTeamAsync(p1.RoomId, new CreateTeamRequest("אדומים", "#f97316"));
+        var state = (await roomManager.GetRoomStateAsync(p1.RoomId))!;
+        var teamA = state.Teams[0];
+        var teamB = state.Teams[1];
 
         await roomManager.AssignTeamAsync(p1.RoomId, new AssignTeamRequest(p1.HostPlayerId, teamA.Id));
         await roomManager.AssignTeamAsync(p1.RoomId, new AssignTeamRequest(p2.PlayerId, teamA.Id));

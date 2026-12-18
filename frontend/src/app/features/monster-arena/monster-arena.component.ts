@@ -54,31 +54,31 @@ const DUEL_RUNES: readonly DuelRune[] = [
           @let monster = getMonsterForTeam(team.id);
           @let isMine = team.id === roomStore.currentPlayer()?.teamId;
           <article
-            class="bg-[#171f33] border-2 rounded-3xl p-4 space-y-3 transition-all shadow-lg"
-            [style.border-color]="isMine ? '#38bdf8' : team.color"
+            class="bg-white border-2 rounded-3xl p-4 space-y-3 transition-all shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
+            [style.border-color]="isMine ? '#0ea5e9' : team.color"
             [class.opacity-55]="monster?.isDefeated"
             [class.grayscale]="monster?.isDefeated"
           >
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div
-                  class="w-12 h-12 rounded-2xl bg-[#0b1326] border border-[#2d3449] flex items-center justify-center text-3xl shrink-0"
+                  class="w-12 h-12 rounded-2xl bg-sky-50 border-2 border-sky-200 flex items-center justify-center text-3xl shrink-0"
                   [class.animate-bounce]="!monster?.isDefeated && (monster?.damageMultiplier ?? 1) > 1"
                 >
                   {{ getMonsterEmoji(monster) }}
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h2 class="text-sm font-extrabold text-white truncate">
+                    <h2 class="text-sm font-extrabold text-slate-900 truncate">
                       {{ monster?.monsterName ?? team.name }}
                     </h2>
                     @if (isMine) {
-                      <span class="px-2 py-0.5 rounded-full bg-[#38bdf8]/20 text-[#8ed5ff] text-[10px] font-extrabold">
+                      <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold">
                         שלנו
                       </span>
                     }
                   </div>
-                  <p class="text-xs text-[#bdc8d1] truncate">
+                  <p class="text-xs text-slate-600 truncate">
                     {{ team.name }} · {{ team.score }} נק׳
                   </p>
                 </div>
@@ -86,7 +86,7 @@ const DUEL_RUNES: readonly DuelRune[] = [
 
               @if ((monster?.damageMultiplier ?? 1) > 1) {
                 <span
-                  class="px-2.5 py-1 rounded-full bg-[#f59e0b]/25 border border-[#ffc174]/50 text-[#ffc174] text-xs font-extrabold animate-pulse shrink-0"
+                  class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold animate-pulse shrink-0"
                 >
                   x{{ monster?.damageMultiplier }} ⚡
                 </span>
@@ -96,28 +96,28 @@ const DUEL_RUNES: readonly DuelRune[] = [
             <!-- HP Bar -->
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-[#bdc8d1]">חיים (HP)</span>
-                <span class="font-mono text-white">
+                <span class="text-slate-600">חיים (HP)</span>
+                <span class="font-mono text-slate-900">
                   {{ monster?.hp ?? 0 }} / {{ monster?.maxHp ?? 100 }}
                 </span>
               </div>
-              <div class="w-full h-3.5 rounded-full bg-[#0b1326] border border-[#2d3449] p-0.5 overflow-hidden">
+              <div class="w-full h-3.5 rounded-full bg-slate-100 border border-slate-200 p-0.5 overflow-hidden">
                 <div
                   class="h-full rounded-full transition-all duration-300"
                   [style.width.%]="getHpPercent(monster)"
-                  [class.bg-[#4edea3]]="getHpPercent(monster) > 50"
+                  [class.bg-[#10b981]]="getHpPercent(monster) > 50"
                   [class.bg-[#f59e0b]]="getHpPercent(monster) <= 50 && getHpPercent(monster) > 25"
-                  [class.bg-[#ff5449]]="getHpPercent(monster) <= 25"
+                  [class.bg-[#f43f5e]]="getHpPercent(monster) <= 25"
                 ></div>
               </div>
             </div>
 
             <!-- Shield & Ability Row -->
             <div class="flex items-center justify-between gap-2 text-xs pt-0.5">
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0b1326] border border-[#2d3449] text-[#8ed5ff] font-bold">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-extrabold">
                 🛡️ {{ monster?.shield ?? 0 }}
               </span>
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0b1326] border border-[#2d3449] text-[#ffc174] font-bold truncate">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-extrabold truncate">
                 {{ getAbilityLabel(monster?.ability) }} ({{ monster?.abilityCharge ?? 0 }}/{{ monster?.abilityThreshold ?? 3 }})
               </span>
             </div>
@@ -129,7 +129,7 @@ const DUEL_RUNES: readonly DuelRune[] = [
       @if (lastEventMessage(); as eventMsg) {
         <div
           role="status"
-          class="rounded-2xl bg-[#171f33] border border-[#2d3449] px-4 py-2.5 text-center text-xs font-bold text-[#8ed5ff]"
+          class="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2.5 text-center text-xs font-extrabold text-sky-800"
         >
           {{ eventMsg }}
         </div>
@@ -149,38 +149,38 @@ const DUEL_RUNES: readonly DuelRune[] = [
         <!-- Memory & Agility Duel Arena -->
         <section
           aria-label="דו-קרב זיכרון וזריזות"
-          class="bg-[#171f33] border-2 border-[#f59e0b] rounded-3xl p-5 space-y-4 shadow-2xl"
+          class="bg-white border-2 border-[#f59e0b] rounded-3xl p-5 space-y-4 shadow-xl"
         >
           <header class="text-center space-y-1">
             <span
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f59e0b]/20 border border-[#ffc174]/40 text-[#ffc174] text-xs font-extrabold"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold"
             >
               ⚡ דו-קרב זיכרון וזריזות — מכפיל נזק x2!
             </span>
-            <p class="text-xs text-[#bdc8d1]">
+            <p class="text-xs font-bold text-slate-600">
               {{ duelChallenger()?.nickname ?? 'מאתגר' }} ⚔️ {{ duelOpponent()?.nickname ?? 'יריב' }}
             </p>
           </header>
 
           @if (isDuelParticipant()) {
             <div class="space-y-4">
-              <div class="bg-[#0b1326] border border-[#2d3449] rounded-2xl p-4 text-center space-y-2">
-                <p class="text-xs font-bold text-[#8ed5ff]">הקישו על הסמלים לפי הסדר להפעלת מכפיל x2:</p>
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-center space-y-2">
+                <p class="text-xs font-extrabold text-sky-700">הקישו על הסמלים לפי הסדר להפעלת מכפיל x2:</p>
                 <div class="flex items-center justify-center gap-3 text-3xl" aria-label="רצף הרונות">
                   @for (rune of duelSequence(); track $index) {
                     <span
                       class="w-12 h-12 rounded-2xl flex items-center justify-center border-2 transition-all"
-                      [class.bg-[#00a572]/25]="$index < duelProgress()"
-                      [class.border-[#4edea3]]="$index < duelProgress()"
-                      [class.bg-[#222a3d]]="$index >= duelProgress()"
-                      [class.border-[#38bdf8]]="$index === duelProgress()"
-                      [class.border-[#2d3449]]="$index > duelProgress()"
+                      [class.bg-emerald-50]="$index < duelProgress()"
+                      [class.border-[#10b981]]="$index < duelProgress()"
+                      [class.bg-white]="$index >= duelProgress()"
+                      [class.border-[#0ea5e9]]="$index === duelProgress()"
+                      [class.border-slate-200]="$index > duelProgress()"
                     >
                       {{ rune.icon }}
                     </span>
                   }
                 </div>
-                <p class="text-xs font-extrabold text-[#4edea3]">
+                <p class="text-xs font-extrabold text-emerald-700">
                   התקדמות: {{ duelProgress() }} / {{ duelSequence().length }}
                 </p>
               </div>
@@ -191,7 +191,7 @@ const DUEL_RUNES: readonly DuelRune[] = [
                     type="button"
                     [disabled]="isResolvingDuel()"
                     (click)="tapDuelRune(rune)"
-                    class="min-h-[64px] rounded-2xl bg-[#222a3d] hover:bg-[#2d3449] disabled:opacity-50 border-2 border-[#3e484f] text-white font-extrabold text-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
+                    class="min-h-[64px] rounded-2xl bg-slate-50 hover:bg-sky-50 disabled:opacity-50 border-2 border-slate-200 hover:border-sky-300 text-slate-900 font-extrabold text-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
                   >
                     <span class="text-2xl">{{ rune.icon }}</span>
                     <span>{{ rune.label }}</span>
@@ -200,23 +200,23 @@ const DUEL_RUNES: readonly DuelRune[] = [
               </div>
             </div>
           } @else {
-            <div class="rounded-2xl bg-[#0b1326] border border-[#2d3449] p-4 text-center text-xs font-semibold text-[#bdc8d1]">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center text-xs font-bold text-slate-600">
               דו-קרב מכפיל נזק מתקיים כעת בין {{ duelChallenger()?.nickname }} ל־{{ duelOpponent()?.nickname }}...
             </div>
           }
         </section>
       } @else if (roomStore.room()?.status === 'active') {
         @if (myMonster()?.isDefeated) {
-          <div class="bg-[#171f33] border border-[#2d3449] rounded-2xl p-5 text-center space-y-1">
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 text-center space-y-1 shadow-xs">
             <div class="text-3xl">💀</div>
-            <p class="text-sm font-bold text-white">המפלצת של הקבוצה הובסה בקרב</p>
-            <p class="text-xs text-[#bdc8d1]">המשיכו לעודד את הקבוצות האחרות בזירה!</p>
+            <p class="text-sm font-extrabold text-slate-900">המפלצת של הקבוצה הובסה בקרב</p>
+            <p class="text-xs text-slate-600">המשיכו לעודד את הקבוצות האחרות בזירה!</p>
           </div>
         } @else if (activeQuestion(); as question) {
           <div class="space-y-3">
-            <div class="rounded-2xl bg-[#222a3d] border border-[#3e484f] px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span class="text-[#bdc8d1]">שיקוי נבחר לתור זה:</span>
-              <span class="text-[#4edea3]">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">
+              <span class="text-slate-700">שיקוי נבחר לתור זה:</span>
+              <span class="text-emerald-700">
                 {{ selectedPotionMeta().icon }} {{ selectedPotionMeta().label }}
               </span>
             </div>
@@ -231,8 +231,8 @@ const DUEL_RUNES: readonly DuelRune[] = [
           </div>
         } @else {
           <!-- Strategic Potion Picker -->
-          <section aria-label="בחירת שיקוי אסטרטגי" class="bg-[#171f33] border border-[#2d3449] rounded-3xl p-4 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">1. בחרו שיקוי למפלצת</h3>
+          <section aria-label="בחירת שיקוי אסטרטגי" class="bg-white border-2 border-slate-200 rounded-3xl p-4 space-y-3 shadow-xs">
+            <h3 class="text-sm font-extrabold text-slate-900">1. בחרו שיקוי למפלצת</h3>
             <div class="grid grid-cols-3 gap-2">
               @for (potion of potionOptions; track potion.type) {
                 <button
@@ -240,19 +240,19 @@ const DUEL_RUNES: readonly DuelRune[] = [
                   (click)="selectPotion(potion.type)"
                   [attr.aria-pressed]="selectedPotion() === potion.type"
                   class="min-h-[76px] rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center text-center gap-1 transition-all active:scale-95"
-                  [class.bg-[#38bdf8]/20]="selectedPotion() === potion.type"
-                  [class.border-[#38bdf8]]="selectedPotion() === potion.type"
-                  [class.text-white]="selectedPotion() === potion.type"
-                  [class.bg-[#0b1326]]="selectedPotion() !== potion.type"
-                  [class.border-[#2d3449]]="selectedPotion() !== potion.type"
-                  [class.text-[#bdc8d1]]="selectedPotion() !== potion.type"
+                  [class.bg-sky-50]="selectedPotion() === potion.type"
+                  [class.border-[#0ea5e9]]="selectedPotion() === potion.type"
+                  [class.text-sky-900]="selectedPotion() === potion.type"
+                  [class.bg-slate-50]="selectedPotion() !== potion.type"
+                  [class.border-slate-200]="selectedPotion() !== potion.type"
+                  [class.text-slate-600]="selectedPotion() !== potion.type"
                 >
                   <span class="text-2xl">{{ potion.icon }}</span>
                   <span class="text-xs font-extrabold leading-tight">{{ potion.label }}</span>
                 </button>
               }
             </div>
-            <p class="text-xs text-center text-[#8ed5ff] font-semibold">
+            <p class="text-xs text-center text-sky-700 font-bold">
               {{ selectedPotionMeta().description }}
             </p>
 
@@ -260,7 +260,7 @@ const DUEL_RUNES: readonly DuelRune[] = [
               type="button"
               [disabled]="isDispatching()"
               (click)="drawQuestion()"
-              class="w-full min-h-[60px] rounded-2xl bg-[#38bdf8] hover:bg-[#8ed5ff] disabled:opacity-50 text-[#00354a] font-extrabold text-base shadow-lg active:scale-[0.98] transition-all"
+              class="w-full min-h-[60px] rounded-2xl bg-[#0ea5e9] hover:bg-[#0284c7] disabled:opacity-50 text-white font-extrabold text-base shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all"
             >
               {{ isDispatching() ? 'טוען שאלה...' : '2. שלוף שאלה ותקוף! 🎯' }}
             </button>
@@ -271,7 +271,7 @@ const DUEL_RUNES: readonly DuelRune[] = [
       @if (errorMessage()) {
         <div
           role="alert"
-          class="rounded-2xl bg-[#93000a]/50 border border-[#ffb4ab]/40 px-4 py-3 text-xs font-semibold text-[#ffdad6]"
+          class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-bold text-rose-700"
         >
           {{ errorMessage() }}
         </div>

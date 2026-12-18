@@ -19,14 +19,14 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
       <section aria-label="לוח מרוץ החפצים" class="grid grid-cols-2 gap-2.5">
         @for (team of roomStore.teams(); track team.id) {
           <div
-            class="bg-[#171f33] border-2 rounded-2xl p-3 flex items-center justify-between gap-2"
+            class="bg-white border-2 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-xs"
             [style.border-color]="team.color"
           >
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-lg shrink-0">{{ getTeamEmoji(team.id) }}</span>
-              <span class="font-bold text-sm text-white truncate">{{ team.name }}</span>
+              <span class="font-extrabold text-sm text-slate-900 truncate">{{ team.name }}</span>
             </div>
-            <span class="font-extrabold text-base text-[#8ed5ff] shrink-0">
+            <span class="font-extrabold text-base text-sky-600 shrink-0">
               {{ team.score }} / {{ huntState()?.targetScore ?? 5 }}
             </span>
           </div>
@@ -47,17 +47,17 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
         <!-- Active Item Prompt -->
         <section
           aria-label="משימת החפץ הנוכחית"
-          class="bg-[#171f33] border-2 border-[#f59e0b]/60 rounded-3xl p-6 text-center space-y-5 shadow-2xl"
+          class="bg-gradient-to-b from-amber-50/70 to-white border-2 border-[#f59e0b] rounded-3xl p-6 text-center space-y-5 shadow-[0_12px_32px_rgba(245,158,11,0.14)]"
         >
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f59e0b]/20 text-[#ffc174] text-xs font-extrabold">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold">
             🔍 משימה #{{ state.currentRound }} · יעד: {{ state.targetScore }} חפצים
           </span>
 
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
             {{ state.currentPrompt }}
           </h2>
 
-          <p class="text-xs text-[#bdc8d1]">
+          <p class="text-xs font-semibold text-slate-600">
             רוצו להביא את החפץ! הקבוצה הראשונה שלוחצת זוכה בנקודה.
           </p>
 
@@ -65,7 +65,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
             type="button"
             [disabled]="isClaiming()"
             (click)="claimItem()"
-            class="w-full min-h-[72px] rounded-2xl bg-[#4edea3] hover:bg-[#6ffbbe] disabled:opacity-50 text-[#003824] font-extrabold text-xl shadow-lg active:scale-95 transition-all"
+            class="w-full min-h-[72px] rounded-2xl bg-[#10b981] hover:bg-[#059669] disabled:opacity-50 text-white font-extrabold text-xl shadow-lg shadow-emerald-500/25 active:scale-95 transition-all"
           >
             {{ isClaiming() ? 'מעדכן נקודה...' : 'מצאנו! הבאנו את החפץ 🏃‍♂️' }}
           </button>
@@ -74,7 +74,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
         @if (state.lastClaimedByNickname) {
           <div
             role="status"
-            class="rounded-2xl bg-[#222a3d] border border-[#3e484f] px-4 py-2.5 text-center text-xs font-bold text-[#4edea3]"
+            class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-center text-xs font-extrabold text-emerald-700"
           >
             נקודה קודמת נתפסה ע״י {{ getTeamEmoji(state.lastClaimedByTeamId) }} {{ state.lastClaimedByNickname }}!
           </div>
@@ -84,7 +84,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
       @if (errorMessage()) {
         <div
           role="alert"
-          class="rounded-2xl bg-[#93000a]/50 border border-[#ffb4ab]/40 px-4 py-2.5 text-xs font-semibold text-[#ffdad6]"
+          class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs font-bold text-rose-700"
         >
           {{ errorMessage() }}
         </div>

@@ -42,6 +42,25 @@ public sealed class RoomManager
 
         await _roomRepository.CreateAsync(room, cancellationToken);
 
+        var teamBlue = new Team
+        {
+            Id = Guid.NewGuid(),
+            RoomId = room.Id,
+            Name = "קבוצה כחולה",
+            Color = "#38bdf8",
+            Score = 0
+        };
+        var teamGreen = new Team
+        {
+            Id = Guid.NewGuid(),
+            RoomId = room.Id,
+            Name = "קבוצה ירוקה",
+            Color = "#4edea3",
+            Score = 0
+        };
+        await _roomRepository.AddTeamAsync(teamBlue, cancellationToken);
+        await _roomRepository.AddTeamAsync(teamGreen, cancellationToken);
+
         var host = new Player
         {
             Id = Guid.NewGuid(),
@@ -62,8 +81,8 @@ public sealed class RoomManager
         JoinRoomRequest request,
         CancellationToken cancellationToken = default)
     {
-        var room = await _roomRepository.GetByCodeAsync(request.Code.Trim(), cancellationToken)
-            ?? throw new KeyNotFoundException($"Room with code '{request.Code}' was not found.");
+        var room = await _roomRepository.GetByIdAsync(request.RoomId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Room '{request.RoomId}' was not found.");
 
         if (room.Status != RoomStatus.Lobby)
         {
@@ -157,6 +176,46 @@ public sealed class RoomManager
             JsonOptions);
         await _roomRepository.UpdateAsync(room, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<AvailableRoomDto>> GetAvailableRoomsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var rooms = await _roomRepository.GetLobbyRoomsAsync(cancellationToken);
+
+        return rooms
+            .Select(r => new AvailableRoomDto(
+                r.Id,
+                r.Code,
+                r.GameMode,
+                r.CreatedAt,
+                r.Players.FirstOrDefault(p => p.IsHost)?.AuthUserId ?? Guid.Empty,
+                r.Players
+                    .Select(p => new AvailableRoomPlayerDto(p.Id, p.Nickname, p.Avatar, p.AgeGroup, p.IsHost))
+                    .ToList()))
+            .ToList();
+    }
+
+    public async Task DeleteRoomAsync(
+        Guid roomId,
+        Guid requesterAuthUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var room = await _roomRepository.GetByIdAsync(roomId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Room '{roomId}' was not found.");
+
+        var isCreator = room.Players.Any(p => p.IsHost && p.AuthUserId == requesterAuthUserId);
+        if (!isCreator)
+        {
+            throw new UnauthorizedAccessException("Only the room creator can delete this room.");
+        }
+
+        await _roomRepository.DeleteRoomAsync(roomId, cancellationToken);
+    }
+
+    public Task<int> CleanupExpiredRoomsAsync(
+        DateTimeOffset cutoffUtc,
+        CancellationToken cancellationToken = default) =>
+        _roomRepository.DeleteRoomsCreatedBeforeAsync(cutoffUtc, cancellationToken);
 
     public async Task<RoomStateDto?> GetRoomStateAsync(
         Guid roomId,

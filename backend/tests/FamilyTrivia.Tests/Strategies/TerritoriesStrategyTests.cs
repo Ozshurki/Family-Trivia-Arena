@@ -276,7 +276,7 @@ public sealed class TerritoriesStrategyTests
         var created = await roomManager.CreateRoomAsync(new CreateRoomRequest(
             GameModeType.Territories, "נועה", "lion", AgeGroupType.Kids, Guid.NewGuid()));
         var joined = await roomManager.JoinRoomAsync(new JoinRoomRequest(
-            created.Code, "איתי", "fox", AgeGroupType.Teens, Guid.NewGuid()));
+            created.RoomId, "איתי", "fox", AgeGroupType.Teens, Guid.NewGuid()));
 
         var teamA = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("כחולים", "#38bdf8"));
         var teamB = await roomManager.CreateTeamAsync(created.RoomId, new CreateTeamRequest("אדומים", "#f43f5e"));

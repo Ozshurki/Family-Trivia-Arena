@@ -34,6 +34,26 @@ describe('RoomApiService', () => {
     httpMock.verify();
   });
 
+  it('should GET available rooms from /api/rooms/available', () => {
+    service.getAvailableRooms().subscribe((rooms) => {
+      expect(rooms.length).toBe(1);
+      expect(rooms[0].code).toBe('4321');
+      expect(rooms[0].players[0].nickname).toBe('אור');
+    });
+
+    const req = httpMock.expectOne('http://localhost:5000/api/rooms/available');
+    expect(req.request.method).toBe('GET');
+    req.flush([
+      {
+        roomId: 'r-1',
+        code: '4321',
+        gameMode: 'map_race',
+        createdAt: '2026-12-18T12:00:00Z',
+        players: [{ id: 'p-1', nickname: 'אור', avatar: '🦁', ageGroup: 'kids', isHost: true }]
+      }
+    ]);
+  });
+
   it('should POST createRoom to /api/rooms', () => {
     service
       .createRoom({
@@ -63,7 +83,7 @@ describe('RoomApiService', () => {
   it('should POST joinRoom to /api/rooms/join', () => {
     service
       .joinRoom({
-        code: '4321',
+        roomId: 'r-1',
         nickname: 'נועם',
         avatar: '🦊',
         ageGroup: 'teens',
@@ -89,6 +109,14 @@ describe('RoomApiService', () => {
     const req = httpMock.expectOne('http://localhost:5000/api/rooms/r-1/settings');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ enableAgeCaptureChallenges: true });
+    req.flush(null);
+  });
+
+  it('should DELETE room at /api/rooms/:id with authUserId query param', () => {
+    service.deleteRoom('r-1', 'uid-1').subscribe();
+
+    const req = httpMock.expectOne('http://localhost:5000/api/rooms/r-1?authUserId=uid-1');
+    expect(req.request.method).toBe('DELETE');
     req.flush(null);
   });
 });

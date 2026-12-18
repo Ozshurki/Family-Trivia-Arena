@@ -54,7 +54,7 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
       @if (isMyTeamWinner()) {
         <section
           aria-label="ניצחון!"
-          class="relative overflow-hidden bg-gradient-to-b from-[#064e3b]/80 via-[#171f33] to-[#171f33] border-2 border-[#4edea3] rounded-3xl p-6 text-center space-y-3 shadow-2xl"
+          class="relative overflow-hidden bg-gradient-to-b from-emerald-50 via-white to-white border-2 border-[#10b981] rounded-3xl p-6 text-center space-y-3 shadow-[0_12px_32px_rgba(16,185,129,0.16)]"
         >
           @for (item of confettiItems; track $index) {
             <span
@@ -69,14 +69,14 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
 
           <div class="relative z-10 space-y-2.5">
             <div class="text-6xl animate-bounce">🏆</div>
-            <h2 class="text-3xl font-extrabold text-[#6ffbbe] tracking-tight">
+            <h2 class="text-3xl font-extrabold text-emerald-700 tracking-tight">
               ניצחתם! 🎉
             </h2>
             @if (headline()) {
-              <p class="text-sm font-bold text-[#8ed5ff]">{{ headline() }}</p>
+              <p class="text-sm font-extrabold text-sky-700">{{ headline() }}</p>
             }
             @if (winnerTeamName()) {
-              <p class="text-base font-extrabold text-white">
+              <p class="text-base font-extrabold text-slate-900">
                 {{ winnerEmoji() }} {{ winnerTeamName() }} — {{ winnerScore() }} נקודות
               </p>
             }
@@ -85,20 +85,20 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
       } @else {
         <section
           aria-label="הפסד"
-          class="relative overflow-hidden bg-gradient-to-b from-[#1e1b4b]/70 via-[#171f33] to-[#171f33] border-2 border-[#8ed5ff]/50 rounded-3xl p-6 text-center space-y-3 shadow-2xl"
+          class="relative overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white border-2 border-sky-200 rounded-3xl p-6 text-center space-y-3 shadow-[0_10px_28px_rgba(14,165,233,0.12)]"
         >
           <div class="text-5xl float-slow">💫</div>
           <div class="space-y-1.5">
-            <h2 class="text-2xl font-extrabold text-[#ffb4ab]">
+            <h2 class="text-2xl font-extrabold text-rose-600">
               הפעם הפסדתם 💪
             </h2>
-            <p class="text-xs font-semibold text-[#bdc8d1]">
+            <p class="text-xs font-bold text-slate-600">
               לא נורא — שיחקתם מעולה! מוכנים לסיבוב נקמה?
             </p>
           </div>
 
           @if (winnerTeamName()) {
-            <div class="rounded-2xl bg-[#0b1326]/80 border border-[#2d3449] px-4 py-2.5 text-sm font-bold text-[#8ed5ff]">
+            <div class="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2.5 text-sm font-extrabold text-sky-800">
               המנצחת: {{ winnerEmoji() }} {{ winnerTeamName() }} ({{ winnerScore() }} נק׳)
             </div>
           }
@@ -106,13 +106,13 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
       }
 
       <!-- 3 Post-Game Options -->
-      <section aria-label="אפשרויות המשך" class="bg-[#171f33] border border-[#2d3449] rounded-3xl p-4 space-y-2.5">
+      <section aria-label="אפשרויות המשך" class="bg-white border-2 border-slate-200 rounded-3xl p-4 space-y-2.5 shadow-xs">
         @if (roomStore.isHost()) {
           <button
             type="button"
             [disabled]="isRestarting()"
             (click)="playAgainSameGame()"
-            class="w-full min-h-[56px] rounded-2xl bg-[#4edea3] hover:bg-[#6ffbbe] disabled:opacity-50 text-[#003824] font-extrabold text-base shadow-lg active:scale-[0.98] transition-all"
+            class="w-full min-h-[56px] rounded-2xl bg-[#10b981] hover:bg-[#059669] disabled:opacity-50 text-white font-extrabold text-base shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all"
           >
             1. משחק חוזר (אותו משחק ואותן קבוצות) 🔄
           </button>
@@ -121,7 +121,7 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
             type="button"
             [disabled]="isRestarting()"
             (click)="showModePicker.set(!showModePicker())"
-            class="w-full min-h-[56px] rounded-2xl bg-[#38bdf8] hover:bg-[#8ed5ff] disabled:opacity-50 text-[#00354a] font-extrabold text-base shadow-lg active:scale-[0.98] transition-all"
+            class="w-full min-h-[56px] rounded-2xl bg-[#0ea5e9] hover:bg-[#0284c7] disabled:opacity-50 text-white font-extrabold text-base shadow-lg shadow-sky-500/20 active:scale-[0.98] transition-all"
           >
             2. משחק אחר עם אותן קבוצות 🎮
           </button>
@@ -133,7 +133,7 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
                   type="button"
                   [disabled]="isRestarting()"
                   (click)="switchGameSameTeams(mode.id)"
-                  class="min-h-[56px] rounded-2xl bg-[#222a3d] hover:bg-[#2d3449] border border-[#38bdf8]/40 px-3 py-2 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 active:scale-95"
+                  class="min-h-[56px] rounded-2xl bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-300 px-3 py-2 text-xs font-extrabold text-slate-800 flex items-center justify-center gap-1.5 active:scale-95"
                 >
                   <span>{{ mode.icon }}</span>
                   <span>{{ mode.title }}</span>
@@ -146,17 +146,17 @@ import { RoomStoreService } from '../../../core/services/room-store.service';
             type="button"
             [disabled]="isRestarting()"
             (click)="resetTeamsAndNewGame()"
-            class="w-full min-h-[56px] rounded-2xl bg-[#222a3d] hover:bg-[#2d3449] disabled:opacity-50 border border-[#3e484f] text-[#dae2fd] font-extrabold text-sm active:scale-[0.98] transition-all"
+            class="w-full min-h-[56px] rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 border border-slate-200 text-slate-800 font-extrabold text-sm active:scale-[0.98] transition-all"
           >
             3. קבוצות חדשות ומשחק חדש 🏠
           </button>
         } @else {
-          <div class="rounded-2xl bg-[#0b1326] border border-[#2d3449] p-4 text-center text-xs font-bold text-[#8ed5ff]">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center text-xs font-bold text-sky-700">
             ממתין למארח שיבחר משחק חוזר או משחק חדש...
           </div>
           <a
             routerLink="/"
-            class="w-full min-h-[52px] rounded-2xl bg-[#222a3d] text-[#bdc8d1] font-bold text-sm flex items-center justify-center"
+            class="w-full min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center"
           >
             יציאה לדף הבית
           </a>

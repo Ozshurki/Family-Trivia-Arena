@@ -54,7 +54,7 @@ public sealed class CoreServicesTests
         Assert.Equal(RoomStatus.Lobby, created.Status);
 
         var joined = await roomManager.JoinRoomAsync(new JoinRoomRequest(
-            created.Code,
+            created.RoomId,
             "נועה",
             "fox",
             AgeGroupType.Teens,
@@ -66,8 +66,103 @@ public sealed class CoreServicesTests
         var state = await roomManager.GetRoomStateAsync(created.RoomId);
         Assert.NotNull(state);
         Assert.Equal(2, state.Players.Count);
-        Assert.Single(state.Teams);
+        Assert.Equal(3, state.Teams.Count);
         Assert.Equal(team.Id, state.Players.First(p => p.Id == joined.PlayerId).TeamId);
+    }
+
+    [Fact]
+    public async Task RoomManager_GetAvailableRooms_ReturnsOnlyLobbyRoomsWithPlayers()
+    {
+        var (rooms, _, _, roomManager, _, _) = CreateSut();
+
+        var lobbyRoom = await roomManager.CreateRoomAsync(new CreateRoomRequest(
+            GameModeType.Territories,
+            "דני",
+            "🦁",
+            AgeGroupType.Kids,
+            Guid.NewGuid()));
+
+        await roomManager.JoinRoomAsync(new JoinRoomRequest(
+            lobbyRoom.RoomId,
+            "נועה",
+            "🦊",
+            AgeGroupType.Teens,
+            Guid.NewGuid()));
+
+        var activeRoom = await roomManager.CreateRoomAsync(new CreateRoomRequest(
+            GameModeType.Bomb,
+            "יוסי",
+            "🐼",
+            AgeGroupType.Adults,
+            Guid.NewGuid()));
+        rooms.Rooms[activeRoom.RoomId].Status = RoomStatus.Active;
+
+        var available = await roomManager.GetAvailableRoomsAsync();
+
+        var single = Assert.Single(available);
+        Assert.Equal(lobbyRoom.RoomId, single.RoomId);
+        Assert.Equal(lobbyRoom.Code, single.Code);
+        Assert.Equal(2, single.Players.Count);
+        Assert.Contains(single.Players, p => p.Nickname == "דני" && p.IsHost);
+        Assert.Contains(single.Players, p => p.Nickname == "נועה" && !p.IsHost);
+    }
+
+    [Fact]
+    public async Task RoomManager_DeleteRoom_AllowsCreatorAndRejectsOthers()
+    {
+        var (rooms, _, _, roomManager, _, _) = CreateSut();
+        var hostAuthId = Guid.NewGuid();
+        var otherAuthId = Guid.NewGuid();
+
+        var created = await roomManager.CreateRoomAsync(new CreateRoomRequest(
+            GameModeType.Territories,
+            "דני",
+            "🦁",
+            AgeGroupType.Kids,
+            hostAuthId));
+
+        await roomManager.JoinRoomAsync(new JoinRoomRequest(
+            created.RoomId,
+            "נועה",
+            "🦊",
+            AgeGroupType.Teens,
+            otherAuthId));
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            roomManager.DeleteRoomAsync(created.RoomId, otherAuthId));
+
+        Assert.True(rooms.Rooms.ContainsKey(created.RoomId));
+
+        await roomManager.DeleteRoomAsync(created.RoomId, hostAuthId);
+
+        Assert.False(rooms.Rooms.ContainsKey(created.RoomId));
+    }
+
+    [Fact]
+    public async Task RoomManager_CleanupExpiredRooms_DeletesRoomsBeforeCutoff()
+    {
+        var (rooms, _, _, roomManager, _, _) = CreateSut();
+
+        var oldRoom = await roomManager.CreateRoomAsync(new CreateRoomRequest(
+            GameModeType.Bomb,
+            "ישן",
+            "🐼",
+            AgeGroupType.Adults,
+            Guid.NewGuid()));
+        rooms.Rooms[oldRoom.RoomId].CreatedAt = DateTimeOffset.UtcNow.AddDays(-1);
+
+        var todayRoom = await roomManager.CreateRoomAsync(new CreateRoomRequest(
+            GameModeType.Territories,
+            "חדש",
+            "🦁",
+            AgeGroupType.Kids,
+            Guid.NewGuid()));
+
+        var deletedCount = await roomManager.CleanupExpiredRoomsAsync(DateTimeOffset.UtcNow.AddHours(-12));
+
+        Assert.Equal(1, deletedCount);
+        Assert.False(rooms.Rooms.ContainsKey(oldRoom.RoomId));
+        Assert.True(rooms.Rooms.ContainsKey(todayRoom.RoomId));
     }
 
     [Fact]

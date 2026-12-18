@@ -20,7 +20,7 @@ public sealed record CreateRoomResponse(
     RoomStatus Status);
 
 public sealed record JoinRoomRequest(
-    string Code,
+    Guid RoomId,
     string Nickname,
     string Avatar,
     AgeGroupType AgeGroup,
@@ -76,6 +76,21 @@ public sealed record PlayerDto(
     string Avatar,
     AgeGroupType AgeGroup,
     bool IsHost);
+
+public sealed record AvailableRoomPlayerDto(
+    Guid Id,
+    string Nickname,
+    string Avatar,
+    AgeGroupType AgeGroup,
+    bool IsHost);
+
+public sealed record AvailableRoomDto(
+    Guid RoomId,
+    string Code,
+    GameModeType GameMode,
+    DateTimeOffset CreatedAt,
+    Guid HostAuthUserId,
+    IReadOnlyList<AvailableRoomPlayerDto> Players);
 
 public sealed record RoomStateDto(
     Guid Id,

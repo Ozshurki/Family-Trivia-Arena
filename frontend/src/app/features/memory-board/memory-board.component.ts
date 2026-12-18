@@ -19,14 +19,14 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
       <section aria-label="לוח זוגות" class="grid grid-cols-2 gap-2.5">
         @for (team of roomStore.teams(); track team.id) {
           <div
-            class="bg-[#171f33] border-2 rounded-2xl p-3 flex items-center justify-between gap-2"
+            class="bg-white border-2 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-xs"
             [style.border-color]="team.color"
           >
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-lg shrink-0">{{ getTeamEmoji(team.id) }}</span>
-              <span class="font-bold text-sm text-white truncate">{{ team.name }}</span>
+              <span class="font-extrabold text-sm text-slate-900 truncate">{{ team.name }}</span>
             </div>
-            <span class="font-extrabold text-base text-[#8ed5ff] shrink-0">
+            <span class="font-extrabold text-base text-sky-600 shrink-0">
               {{ team.score }} זוגות
             </span>
           </div>
@@ -47,10 +47,10 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
 
       <!-- Memory Grid -->
       @if (boardState(); as board) {
-        <section aria-label="לוח משחק הזיכרון" class="bg-[#171f33] border border-[#3e484f]/70 rounded-3xl p-3 shadow-xl space-y-2.5">
-          <div class="flex items-center justify-between px-1 text-xs font-bold">
-            <span class="text-[#8ed5ff]">לוח זיכרון ({{ board.gridSize }} קלפים)</span>
-            <span class="text-[#4edea3]">נמצאו {{ board.matchedPairs }} / {{ board.totalPairs }}</span>
+        <section aria-label="לוח משחק הזיכרון" class="bg-white border-2 border-slate-200 rounded-3xl p-3 shadow-md space-y-2.5">
+          <div class="flex items-center justify-between px-1 text-xs font-extrabold">
+            <span class="text-sky-700">לוח זיכרון ({{ board.gridSize }} קלפים)</span>
+            <span class="text-emerald-700">נמצאו {{ board.matchedPairs }} / {{ board.totalPairs }}</span>
           </div>
 
           <div
@@ -66,7 +66,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
                 (click)="flipCard(card)"
                 [attr.data-card-index]="card.index"
                 [attr.aria-label]="revealed ? card.symbol : 'קלף סגור ' + (card.index + 1)"
-                class="aspect-square rounded-xl border-2 flex flex-col items-center justify-center transition-all duration-200 active:scale-95 relative select-none"
+                class="aspect-square rounded-xl border-2 flex flex-col items-center justify-center transition-all duration-200 active:scale-95 relative select-none shadow-xs"
                 [class.text-2xl]="board.gridColumns === 4"
                 [class.text-lg]="board.gridColumns === 6"
                 [style.background-color]="cardBackground(card, revealed)"
@@ -80,7 +80,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
                     </span>
                   }
                 } @else {
-                  <span class="text-sm font-extrabold text-[#38bdf8]/60">?</span>
+                  <span class="text-sm font-extrabold text-sky-600">?</span>
                 }
               </button>
             }
@@ -91,7 +91,7 @@ const TEAM_EMOJIS = ['🦁', '🦊', '🐼', '🐯'] as const;
       @if (errorMessage()) {
         <div
           role="alert"
-          class="rounded-2xl bg-[#93000a]/50 border border-[#ffb4ab]/40 px-4 py-2.5 text-xs font-semibold text-[#ffdad6]"
+          class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs font-bold text-rose-700"
         >
           {{ errorMessage() }}
         </div>
@@ -150,17 +150,17 @@ export class MemoryBoardComponent implements OnDestroy {
   protected cardBackground(card: MemoryCardState, revealed: boolean): string {
     if (card.isMatched && card.matchedByTeamId) {
       const team = this.roomStore.teams().find((t) => t.id === card.matchedByTeamId);
-      return team ? `${team.color}33` : '#222a3d';
+      return team ? `${team.color}26` : '#ecfdf5';
     }
-    return revealed ? '#222a3d' : '#0b1326';
+    return revealed ? '#f0f9ff' : '#f8fafc';
   }
 
   protected cardBorder(card: MemoryCardState, revealed: boolean): string {
     if (card.isMatched && card.matchedByTeamId) {
       const team = this.roomStore.teams().find((t) => t.id === card.matchedByTeamId);
-      return team?.color ?? '#4edea3';
+      return team?.color ?? '#10b981';
     }
-    return revealed ? '#38bdf8' : '#2d3449';
+    return revealed ? '#0ea5e9' : '#cbd5e1';
   }
 
   protected async flipCard(card: MemoryCardState): Promise<void> {

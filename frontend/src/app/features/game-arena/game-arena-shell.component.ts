@@ -22,29 +22,29 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
     RouterLink
   ],
   template: `
-    <main class="min-h-[100dvh] bg-[#0b1326] text-[#dae2fd] px-4 py-4 max-w-md mx-auto space-y-4">
-      <header class="flex items-center justify-between gap-2">
+    <main class="min-h-[100dvh] bg-[#f8fafc] text-slate-800 px-4 py-4 max-w-md mx-auto space-y-4">
+      <header class="bg-white border-2 border-slate-200/90 rounded-2xl px-3 py-2.5 shadow-xs flex items-center justify-between gap-2">
         <a
           routerLink="/"
-          class="min-h-[44px] px-3 rounded-xl bg-[#171f33] border border-[#2d3449] text-xs font-bold text-[#bdc8d1] flex items-center"
+          class="min-h-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-700 flex items-center"
         >
           יציאה
         </a>
         <div class="flex items-center gap-2">
-          <span class="text-xs font-extrabold text-[#8ed5ff]">
+          <span class="text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">
             חדר {{ roomStore.room()?.code ?? '' }}
           </span>
           <span
-            class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
-            [class.bg-[#00a572]/20]="realtime.status() === 'connected'"
-            [class.border-[#4edea3]/40]="realtime.status() === 'connected'"
-            [class.text-[#4edea3]]="realtime.status() === 'connected'"
-            [class.bg-[#f59e0b]/20]="realtime.status() === 'connecting'"
-            [class.border-[#ffc174]/40]="realtime.status() === 'connecting'"
-            [class.text-[#ffc174]]="realtime.status() === 'connecting'"
-            [class.bg-[#93000a]/40]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
-            [class.border-[#ffb4ab]/40]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
-            [class.text-[#ffb4ab]]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
+            class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border"
+            [class.bg-emerald-50]="realtime.status() === 'connected'"
+            [class.border-emerald-200]="realtime.status() === 'connected'"
+            [class.text-emerald-700]="realtime.status() === 'connected'"
+            [class.bg-amber-50]="realtime.status() === 'connecting'"
+            [class.border-amber-200]="realtime.status() === 'connecting'"
+            [class.text-amber-700]="realtime.status() === 'connecting'"
+            [class.bg-rose-50]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
+            [class.border-rose-200]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
+            [class.text-rose-700]="realtime.status() === 'disconnected' || realtime.status() === 'error'"
           >
             {{ connectionLabel() }}
           </span>
@@ -53,7 +53,7 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
           type="button"
           (click)="audio.toggleMute()"
           [attr.aria-label]="audio.isMuted() ? 'בטל השתקה' : 'השתק צלילים'"
-          class="min-h-[44px] min-w-[44px] rounded-xl bg-[#171f33] border border-[#2d3449] flex items-center justify-center"
+          class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center"
         >
           {{ audio.isMuted() ? '🔇' : '🔊' }}
         </button>
@@ -62,14 +62,14 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
       @if (realtime.status() === 'disconnected' || realtime.status() === 'error') {
         <div
           role="status"
-          class="rounded-2xl bg-[#93000a]/35 border border-[#ffb4ab]/40 px-4 py-2.5 flex items-center justify-between gap-2"
+          class="rounded-2xl bg-rose-50 border-2 border-rose-200 px-4 py-2.5 flex items-center justify-between gap-2"
         >
-          <span class="text-xs font-bold text-[#ffdad6]">החיבור לחדר נותק זמנית</span>
+          <span class="text-xs font-extrabold text-rose-700">החיבור לחדר נותק זמנית</span>
           <button
             type="button"
             [disabled]="isReconnecting()"
             (click)="reconnect()"
-            class="min-h-[40px] px-3 rounded-xl bg-[#38bdf8] text-[#00354a] text-xs font-extrabold disabled:opacity-50"
+            class="min-h-[40px] px-3 rounded-xl bg-[#0ea5e9] text-white text-xs font-extrabold disabled:opacity-50"
           >
             {{ isReconnecting() ? 'מתחבר...' : 'התחבר מחדש 🔄' }}
           </button>
@@ -77,16 +77,16 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
       }
 
       @if (roomStore.isLoading()) {
-        <section class="bg-[#171f33] border border-[#2d3449] rounded-3xl p-6 text-center text-sm font-bold text-[#8ed5ff]">
+        <section class="bg-white border-2 border-slate-200 rounded-3xl p-6 text-center text-sm font-extrabold text-sky-700 shadow-xs">
           טוען את זירת המשחק...
         </section>
       } @else if (roomStore.room()?.status === 'lobby') {
-        <section class="bg-[#171f33] border border-[#38bdf8]/40 rounded-3xl p-6 text-center space-y-3">
-          <h2 class="text-lg font-extrabold text-white">המשחק עדיין בלובי</h2>
-          <p class="text-xs text-[#bdc8d1]">המתינו שהמארח ילחץ על "התחל משחק" בלובי.</p>
+        <section class="bg-white border-2 border-sky-200 rounded-3xl p-6 text-center space-y-3 shadow-md">
+          <h2 class="text-lg font-extrabold text-slate-900">המשחק עדיין בלובי</h2>
+          <p class="text-xs text-slate-600">המתינו שהמארח ילחץ על "התחל משחק" בלובי.</p>
           <a
             [routerLink]="['/lobby', roomStore.room()?.id]"
-            class="inline-flex min-h-[56px] px-6 rounded-2xl bg-[#38bdf8] text-[#00354a] font-extrabold items-center justify-center"
+            class="inline-flex min-h-[56px] px-6 rounded-2xl bg-[#0ea5e9] text-white font-extrabold items-center justify-center shadow-md shadow-sky-500/20"
           >
             חזרה ללובי החדר
           </a>
@@ -112,9 +112,9 @@ import { TickingBombComponent } from '../ticking-bomb/ticking-bomb.component';
             <app-scavenger-hunt />
           }
           @default {
-            <section class="bg-[#171f33] border border-[#3e484f]/70 rounded-3xl p-6 text-center space-y-3">
-              <h1 class="text-xl font-extrabold text-white">מצב משחק בפיתוח</h1>
-              <p class="text-xs text-[#bdc8d1]">
+            <section class="bg-white border-2 border-slate-200 rounded-3xl p-6 text-center space-y-3 shadow-xs">
+              <h1 class="text-xl font-extrabold text-slate-900">מצב משחק בפיתוח</h1>
+              <p class="text-xs text-slate-600">
                 זירת {{ roomStore.room()?.gameMode }} תיפתח בשלבים הבאים של EPIC 4.
               </p>
             </section>

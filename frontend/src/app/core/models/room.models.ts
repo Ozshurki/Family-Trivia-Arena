@@ -19,7 +19,7 @@ export interface CreateRoomResponse {
 }
 
 export interface JoinRoomRequest {
-  readonly code: string;
+  readonly roomId: string;
   readonly nickname: string;
   readonly avatar: string;
   readonly ageGroup: AgeGroupType;
@@ -62,6 +62,23 @@ export interface PlayerDto {
   readonly avatar: string;
   readonly ageGroup: AgeGroupType;
   readonly isHost: boolean;
+}
+
+export interface AvailableRoomPlayerDto {
+  readonly id: string;
+  readonly nickname: string;
+  readonly avatar: string;
+  readonly ageGroup: AgeGroupType;
+  readonly isHost: boolean;
+}
+
+export interface AvailableRoomDto {
+  readonly roomId: string;
+  readonly code: string;
+  readonly gameMode: GameModeType;
+  readonly createdAt: string;
+  readonly hostAuthUserId: string;
+  readonly players: readonly AvailableRoomPlayerDto[];
 }
 
 export interface RoomStateDto {
