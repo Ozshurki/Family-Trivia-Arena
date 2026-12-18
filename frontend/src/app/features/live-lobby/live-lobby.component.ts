@@ -112,6 +112,33 @@ import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.s
         </section>
       }
 
+      @if (roomStore.room()?.gameMode === 'memory' && roomStore.isHost()) {
+        <section class="bg-[#171f33] border border-[#38bdf8]/40 rounded-2xl p-4 space-y-2">
+          <div class="text-sm font-bold text-white">גודל לוח הזיכרון</div>
+          <div class="grid grid-cols-3 gap-2">
+            @for (opt of [
+              { size: 16, label: '4×4 (16)' },
+              { size: 24, label: '4×6 (24)' },
+              { size: 36, label: '6×6 (36)' }
+            ]; track opt.size) {
+              <button
+                type="button"
+                (click)="updateMemoryGrid(opt.size)"
+                class="min-h-[48px] rounded-xl border text-xs font-extrabold transition-all"
+                [class.bg-[#38bdf8]]="roomStore.memoryGridSize() === opt.size"
+                [class.border-[#38bdf8]]="roomStore.memoryGridSize() === opt.size"
+                [class.text-[#00354a]]="roomStore.memoryGridSize() === opt.size"
+                [class.bg-[#0b1326]]="roomStore.memoryGridSize() !== opt.size"
+                [class.border-[#2d3449]]="roomStore.memoryGridSize() !== opt.size"
+                [class.text-[#dae2fd]]="roomStore.memoryGridSize() !== opt.size"
+              >
+                {{ opt.label }}
+              </button>
+            }
+          </div>
+        </section>
+      }
+
       <!-- Teams & Players Section -->
       <section class="flex-1 space-y-3">
         <div class="flex items-center justify-between">
@@ -347,6 +374,13 @@ export class LiveLobbyComponent implements OnInit {
       return;
     }
     await this.roomStore.updateAgeCaptureChallenges(this.roomId, enabled);
+  }
+
+  protected async updateMemoryGrid(size: number): Promise<void> {
+    if (!this.roomId) {
+      return;
+    }
+    await this.roomStore.updateMemoryGridSize(this.roomId, size);
   }
 
   protected async startGame(): Promise<void> {

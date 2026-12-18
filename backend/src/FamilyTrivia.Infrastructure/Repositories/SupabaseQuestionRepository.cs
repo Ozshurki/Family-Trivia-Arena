@@ -33,9 +33,16 @@ public sealed class SupabaseQuestionRepository : IQuestionRepository
         return rows?.Select(MapQuestion).FirstOrDefault();
     }
 
-    public async Task<Question?> GetRandomAsync(
+    public Task<Question?> GetRandomAsync(
         AgeGroupType ageGroup,
         QuestionType? type = null,
+        CancellationToken cancellationToken = default) =>
+        GetRandomAsync(ageGroup, type, excludeQuestionIds: null, cancellationToken);
+
+    public async Task<Question?> GetRandomAsync(
+        AgeGroupType ageGroup,
+        QuestionType? type,
+        IReadOnlyCollection<Guid>? excludeQuestionIds,
         CancellationToken cancellationToken = default)
     {
         var filter = $"rest/v1/questions?age_group=eq.{ageGroup.ToDbString()}";
@@ -55,7 +62,16 @@ public sealed class SupabaseQuestionRepository : IQuestionRepository
             return null;
         }
 
-        var selected = rows[Random.Shared.Next(rows.Count)];
+        var candidates = excludeQuestionIds is { Count: > 0 }
+            ? rows.Where(r => !excludeQuestionIds.Contains(r.Id)).ToList()
+            : rows;
+
+        if (candidates.Count == 0)
+        {
+            candidates = rows;
+        }
+
+        var selected = candidates[Random.Shared.Next(candidates.Count)];
         return MapQuestion(selected);
     }
 

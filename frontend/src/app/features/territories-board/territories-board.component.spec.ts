@@ -106,14 +106,15 @@ describe('TerritoriesBoardComponent', () => {
     expect(compiled.querySelector('[aria-label="משבצת בונוס"]')).toBeTruthy();
     expect(compiled.querySelector('[aria-label="מגן זמני"]')).toBeTruthy();
 
-    const drawBtn = Array.from(compiled.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('שלוף שאלה')
-    ) as HTMLButtonElement;
-    drawBtn.click();
+    const tileBtn = compiled.querySelector('[data-tile-index="5"]') as HTMLButtonElement;
+    tileBtn.click();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(dispatchQuestionMock).toHaveBeenCalledWith('r-1', { playerId: 'p-1' });
+    expect(dispatchQuestionMock).toHaveBeenCalledWith('r-1', {
+      playerId: 'p-1',
+      excludeQuestionIds: []
+    });
     expect(compiled.textContent).toContain('מהי בירת ישראל?');
   });
 

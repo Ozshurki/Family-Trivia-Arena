@@ -5,14 +5,19 @@ import type {
   AbilityActionRequest,
   ActionTransitionResult,
   DispatchQuestionRequest,
+  MemoryFlipPairRequest,
+  MemoryFlipPairResponse,
   PlayerPositionRequest,
   ResolveChampionDuelRequest,
   ResolveDuelRequest,
+  RestartGameRequest,
+  ScavengerClaimRequest,
   SubmitAnswerRequest,
   SubmitAnswerResponse,
   TurnTransitionResult
 } from '../models/game.models';
 import type { QuestionPayload } from '../models/realtime.models';
+import type { RoomStateDto } from '../models/room.models';
 import { SUPABASE_CONFIG } from './supabase-client.service';
 
 /**
@@ -56,6 +61,24 @@ export class GameApiService {
   ): Observable<TurnTransitionResult> {
     return this.http.post<TurnTransitionResult>(
       `${this.baseUrl}/${roomId}/game/champion-duel/resolve`,
+      request
+    );
+  }
+
+  restartGame(roomId: string, request: RestartGameRequest): Observable<RoomStateDto> {
+    return this.http.post<RoomStateDto>(`${this.baseUrl}/${roomId}/game/restart`, request);
+  }
+
+  flipMemoryPair(roomId: string, request: MemoryFlipPairRequest): Observable<MemoryFlipPairResponse> {
+    return this.http.post<MemoryFlipPairResponse>(
+      `${this.baseUrl}/${roomId}/game/memory/pair`,
+      request
+    );
+  }
+
+  claimScavengerItem(roomId: string, request: ScavengerClaimRequest): Observable<TurnTransitionResult> {
+    return this.http.post<TurnTransitionResult>(
+      `${this.baseUrl}/${roomId}/game/scavenger/claim`,
       request
     );
   }

@@ -12,6 +12,7 @@ namespace FamilyTrivia.Core.Services;
 /// </summary>
 public sealed class RoomManager
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly IRoomRepository _roomRepository;
 
     public RoomManager(IRoomRepository roomRepository)
@@ -24,7 +25,9 @@ public sealed class RoomManager
         CancellationToken cancellationToken = default)
     {
         var code = await GenerateUniqueCodeAsync(cancellationToken);
-        var settingsJson = JsonSerializer.Serialize(new RoomSettings(request.EnableAgeCaptureChallenges));
+        var settingsJson = JsonSerializer.Serialize(
+            new RoomSettings(request.EnableAgeCaptureChallenges, request.MemoryGridSize),
+            JsonOptions);
 
         var room = new Room
         {
@@ -143,7 +146,15 @@ public sealed class RoomManager
             throw new InvalidOperationException("Room settings can only be changed in lobby.");
         }
 
-        room.SettingsPayload = JsonSerializer.Serialize(new RoomSettings(request.EnableAgeCaptureChallenges));
+        var existing = string.IsNullOrWhiteSpace(room.SettingsPayload) || room.SettingsPayload == "{}"
+            ? new RoomSettings()
+            : JsonSerializer.Deserialize<RoomSettings>(room.SettingsPayload, JsonOptions) ?? new RoomSettings();
+
+        room.SettingsPayload = JsonSerializer.Serialize(
+            new RoomSettings(
+                request.EnableAgeCaptureChallenges,
+                request.MemoryGridSize ?? existing.MemoryGridSize),
+            JsonOptions);
         await _roomRepository.UpdateAsync(room, cancellationToken);
     }
 

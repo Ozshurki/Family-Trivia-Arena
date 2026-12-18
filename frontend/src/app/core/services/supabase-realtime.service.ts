@@ -126,6 +126,10 @@ export class SupabaseRealtimeService implements OnDestroy {
     return this.sendBroadcast('player_position', { ...position });
   }
 
+  clearLatestQuestion(): void {
+    this.latestQuestionState.set(null);
+  }
+
   async leaveRoom(): Promise<void> {
     if (this.activeChannel) {
       await this.supabase.removeChannel(this.activeChannel);

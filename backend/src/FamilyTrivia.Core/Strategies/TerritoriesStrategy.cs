@@ -10,7 +10,7 @@ namespace FamilyTrivia.Core.Strategies;
 /// Implements the Territories game mode: grid capture, bonus tiles, 1v1 duels on contested tiles,
 /// and temporary post-duel tile shields.
 /// </summary>
-public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
+public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable, ITileTargetable
 {
     public const int GridColumns = 4;
     public const int BoardSize = 16;
@@ -18,9 +18,26 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
     public const int BonusTilePoints = 20;
     public const int BlockedCaptureFallbackPoints = 5;
     public static readonly TimeSpan DefaultShieldDuration = TimeSpan.FromSeconds(30);
+    public static readonly TimeSpan TileCooldownDuration = TimeSpan.FromSeconds(5);
 
     private static readonly int[] CornerIndices = [0, 15, 3, 12];
     private static readonly HashSet<int> BonusIndices = [5, 6, 9, 10];
+    private static readonly int[][] WinningLines =
+    [
+        // Rows
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+        [8, 9, 10, 11],
+        [12, 13, 14, 15],
+        // Columns
+        [0, 4, 8, 12],
+        [1, 5, 9, 13],
+        [2, 6, 10, 14],
+        [3, 7, 11, 15],
+        // Diagonals
+        [0, 5, 10, 15],
+        [3, 6, 9, 12]
+    ];
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly TimeProvider _timeProvider;
@@ -67,6 +84,20 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
         return Task.FromResult(JsonSerializer.Serialize(state, JsonOptions));
     }
 
+    public void SelectTargetTile(Room room, Guid playerId, int tileIndex)
+    {
+        ArgumentNullException.ThrowIfNull(room);
+
+        if (tileIndex < 0 || tileIndex >= BoardSize)
+        {
+            throw new ArgumentOutOfRangeException(nameof(tileIndex), $"Tile index must be between 0 and {BoardSize - 1}.");
+        }
+
+        var state = DeserializeState(room.StatePayload);
+        state.PendingPlayerTargets[playerId] = tileIndex;
+        room.StatePayload = SerializeState(state);
+    }
+
     public Task<TurnTransitionResult> ProcessAnswerAsync(
         Room room,
         Player player,
@@ -91,17 +122,65 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
 
         var state = DeserializeState(room.StatePayload);
         state.TurnNumber++;
+        var now = _timeProvider.GetUtcNow();
+        int? targetTileIndex = state.PendingPlayerTargets.Remove(player.Id, out var targeted) ? targeted : null;
 
         if (!isCorrect)
         {
+            if (targetTileIndex.HasValue)
+            {
+                state.TileCooldowns[BuildCooldownKey(player.TeamId.Value, targetTileIndex.Value)] =
+                    now.Add(TileCooldownDuration);
+            }
+
             return Task.FromResult(new TurnTransitionResult(
                 RoomStatus.Active,
                 SerializeState(state)));
         }
 
-        var now = _timeProvider.GetUtcNow();
         var playerTeam = room.Teams.FirstOrDefault(t => t.Id == player.TeamId.Value)
             ?? throw new KeyNotFoundException($"Team '{player.TeamId}' was not found in room '{room.Id}'.");
+
+        if (targetTileIndex.HasValue)
+        {
+            var cooldownKey = BuildCooldownKey(playerTeam.Id, targetTileIndex.Value);
+            if (state.TileCooldowns.TryGetValue(cooldownKey, out var cooldownUntil))
+            {
+                if (cooldownUntil > now)
+                {
+                    throw new InvalidOperationException("Selected tile is currently on cooldown for this team.");
+                }
+
+                state.TileCooldowns.Remove(cooldownKey);
+            }
+
+            var explicitTile = state.Tiles[targetTileIndex.Value];
+            if (explicitTile.OwnerTeamId is null)
+            {
+                explicitTile.OwnerTeamId = playerTeam.Id;
+                playerTeam.Score += explicitTile.IsBonus ? BonusTilePoints : StandardTilePoints;
+
+                var (nextStatus, winnerId) = EvaluateBoardCompletion(room, state, playerTeam.Id);
+                return Task.FromResult(new TurnTransitionResult(
+                    nextStatus,
+                    SerializeState(state),
+                    WinnerTeamId: winnerId));
+            }
+
+            if (explicitTile.OwnerTeamId != playerTeam.Id)
+            {
+                if (explicitTile.ShieldUntilUtc.HasValue && explicitTile.ShieldUntilUtc.Value > now)
+                {
+                    playerTeam.Score += BlockedCaptureFallbackPoints;
+                    return Task.FromResult(new TurnTransitionResult(
+                        RoomStatus.Active,
+                        SerializeState(state),
+                        WinnerTeamId: playerTeam.Id));
+                }
+
+                return StartOrResolveContestedCapture(room, state, explicitTile, player, playerTeam, now);
+            }
+        }
 
         var neutralTile = SelectNeutralTargetTile(state.Tiles, playerTeam.Id);
         if (neutralTile is not null)
@@ -109,19 +188,11 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
             neutralTile.OwnerTeamId = playerTeam.Id;
             playerTeam.Score += neutralTile.IsBonus ? BonusTilePoints : StandardTilePoints;
 
-            if (IsBoardCompletelyCaptured(state.Tiles))
-            {
-                var winnerTeam = ResolveLeadingTeam(room.Teams, state.Tiles, playerTeam.Id);
-                return Task.FromResult(new TurnTransitionResult(
-                    RoomStatus.Finished,
-                    SerializeState(state),
-                    WinnerTeamId: winnerTeam.Id));
-            }
-
+            var (nextStatus, winnerId) = EvaluateBoardCompletion(room, state, playerTeam.Id);
             return Task.FromResult(new TurnTransitionResult(
-                RoomStatus.Active,
+                nextStatus,
                 SerializeState(state),
-                WinnerTeamId: playerTeam.Id));
+                WinnerTeamId: winnerId));
         }
 
         var contestedTile = SelectContestedEnemyTile(state.Tiles, playerTeam.Id, now);
@@ -135,6 +206,17 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
                 WinnerTeamId: playerTeam.Id));
         }
 
+        return StartOrResolveContestedCapture(room, state, contestedTile, player, playerTeam, now);
+    }
+
+    private static Task<TurnTransitionResult> StartOrResolveContestedCapture(
+        Room room,
+        TerritoriesBoardState state,
+        TerritoryTileState contestedTile,
+        Player player,
+        Team playerTeam,
+        DateTimeOffset now)
+    {
         var opponent = room.Players.FirstOrDefault(p => p.TeamId == contestedTile.OwnerTeamId);
         if (opponent is null)
         {
@@ -143,11 +225,11 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
             contestedTile.ShieldUntilUtc = now.Add(DefaultShieldDuration);
             playerTeam.Score += contestedTile.IsBonus ? BonusTilePoints : StandardTilePoints;
 
-            var status = AllTilesOwnedBySingleTeam(state.Tiles) ? RoomStatus.Finished : RoomStatus.Active;
+            var (status, winnerId) = EvaluateBoardCompletion(room, state, playerTeam.Id);
             return Task.FromResult(new TurnTransitionResult(
                 status,
                 SerializeState(state),
-                WinnerTeamId: playerTeam.Id));
+                WinnerTeamId: winnerId));
         }
 
         state.PendingDuelTileIndex = contestedTile.Index;
@@ -164,6 +246,8 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
                 IsChampionDuel: false,
                 Reason: $"duel_tile_{contestedTile.Index}")));
     }
+
+    private static string BuildCooldownKey(Guid teamId, int tileIndex) => $"{teamId}:{tileIndex}";
 
     public Task<TurnTransitionResult> ResolveDuelAsync(
         Room room,
@@ -223,10 +307,7 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
         state.PendingChallengerId = null;
         state.PendingOpponentId = null;
 
-        var nextStatus = AllTilesOwnedBySingleTeam(state.Tiles) ? RoomStatus.Finished : RoomStatus.Active;
-        var winnerTeamId = nextStatus == RoomStatus.Finished
-            ? ResolveLeadingTeam(room.Teams, state.Tiles, winner.TeamId).Id
-            : winner.TeamId;
+        var (nextStatus, winnerTeamId) = EvaluateBoardCompletion(room, state, winner.TeamId ?? playerTeamIdFallback(challenger, opponent));
 
         return Task.FromResult(new TurnTransitionResult(
             nextStatus,
@@ -297,6 +378,42 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
         return Math.Abs(row1 - row2) + Math.Abs(col1 - col2) == 1;
     }
 
+    private static (RoomStatus Status, Guid? WinnerTeamId) EvaluateBoardCompletion(
+        Room room,
+        TerritoriesBoardState state,
+        Guid actingTeamId)
+    {
+        var winningLine = FindWinningLine(state.Tiles, actingTeamId);
+        if (winningLine is not null)
+        {
+            state.WinningLineIndices = winningLine;
+            return (RoomStatus.Finished, actingTeamId);
+        }
+
+        if (IsBoardCompletelyCaptured(state.Tiles) || AllTilesOwnedBySingleTeam(state.Tiles))
+        {
+            var winner = ResolveLeadingTeam(room.Teams, state.Tiles, actingTeamId);
+            return (RoomStatus.Finished, winner.Id);
+        }
+
+        return (RoomStatus.Active, actingTeamId);
+    }
+
+    private static int[]? FindWinningLine(IReadOnlyList<TerritoryTileState> tiles, Guid teamId)
+    {
+        foreach (var line in WinningLines)
+        {
+            if (line.All(index => tiles[index].OwnerTeamId == teamId))
+            {
+                return line;
+            }
+        }
+        return null;
+    }
+
+    private static Guid playerTeamIdFallback(Player challenger, Player opponent) =>
+        challenger.TeamId ?? opponent.TeamId ?? Guid.Empty;
+
     private static bool IsBoardCompletelyCaptured(IReadOnlyList<TerritoryTileState> tiles) =>
         tiles.All(t => t.OwnerTeamId is not null);
 
@@ -345,6 +462,9 @@ public sealed class TerritoriesStrategy : IGameModeStrategy, IDuelTriggerable
         public int? PendingDuelTileIndex { get; set; }
         public Guid? PendingChallengerId { get; set; }
         public Guid? PendingOpponentId { get; set; }
+        public Dictionary<string, DateTimeOffset> TileCooldowns { get; set; } = new();
+        public Dictionary<Guid, int> PendingPlayerTargets { get; set; } = new();
+        public int[]? WinningLineIndices { get; set; }
     }
 
     public sealed class TerritoryTileState

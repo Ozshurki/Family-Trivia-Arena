@@ -7,6 +7,7 @@ export interface CreateRoomRequest {
   readonly hostAgeGroup: AgeGroupType;
   readonly hostAuthUserId: string;
   readonly enableAgeCaptureChallenges?: boolean;
+  readonly memoryGridSize?: number;
 }
 
 export interface CreateRoomResponse {
@@ -44,6 +45,7 @@ export interface AssignTeamRequest {
 
 export interface UpdateRoomSettingsRequest {
   readonly enableAgeCaptureChallenges: boolean;
+  readonly memoryGridSize?: number;
 }
 
 export interface TeamDto {
@@ -94,16 +96,22 @@ export const GAME_MODE_OPTIONS: readonly GameModeOption[] = [
     icon: '💣'
   },
   {
-    id: 'monsters',
-    title: 'קרב המפלצות',
-    subtitle: 'שיקויי התקפה/מגן/ריפוי ודו-קרב מכפיל נזק',
-    icon: '👾'
-  },
-  {
     id: 'map_race',
     title: 'מרוץ המפה 2v2',
     subtitle: 'זירת אקשן בזמן אמת, יכולות וגמר אלופים',
     icon: '⚡'
+  },
+  {
+    id: 'memory',
+    title: 'משחק הזיכרון',
+    subtitle: 'חשיפת זוגות מהירה בלוח גריד משותף',
+    icon: '🧠'
+  },
+  {
+    id: 'scavenger',
+    title: 'מרוץ החפצים',
+    subtitle: 'מוצאים חפצים אמיתיים בבית הכי מהר שאפשר!',
+    icon: '🔍'
   }
 ];
 

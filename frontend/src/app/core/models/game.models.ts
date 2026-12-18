@@ -1,14 +1,16 @@
-import type { QuestionType, RoomStatus } from './realtime.models';
+import type { GameModeType, QuestionType, RoomStatus } from './realtime.models';
 
 export interface DispatchQuestionRequest {
   readonly playerId: string;
   readonly preferredType?: QuestionType;
+  readonly excludeQuestionIds?: readonly string[];
 }
 
 export interface SubmitAnswerRequest {
   readonly playerId: string;
   readonly questionId: string;
   readonly selectedOption: string;
+  readonly targetTileIndex?: number | null;
 }
 
 export interface ResolveDuelRequest {
@@ -45,6 +47,8 @@ export interface TerritoriesBoardState {
   readonly pendingDuelTileIndex: number | null;
   readonly pendingChallengerId: string | null;
   readonly pendingOpponentId: string | null;
+  readonly tileCooldowns?: Record<string, string>;
+  readonly winningLineIndices?: readonly number[] | null;
 }
 
 export interface BombTeamState {
@@ -179,4 +183,47 @@ export interface ActionTransitionResult {
 
 export interface ResolveChampionDuelRequest {
   readonly winnerPlayerId: string;
+}
+
+export interface RestartGameRequest {
+  readonly nextGameMode?: GameModeType;
+  readonly resetTeams?: boolean;
+}
+
+export interface MemoryCardState {
+  readonly index: number;
+  readonly symbol: string;
+  readonly isMatched: boolean;
+  readonly matchedByTeamId: string | null;
+}
+
+export interface MemoryBoardState {
+  readonly gridSize: number;
+  readonly gridColumns: number;
+  readonly totalPairs: number;
+  readonly matchedPairs: number;
+  readonly cards: readonly MemoryCardState[];
+}
+
+export interface MemoryFlipPairRequest {
+  readonly playerId: string;
+  readonly firstIndex: number;
+  readonly secondIndex: number;
+}
+
+export interface MemoryFlipPairResponse {
+  readonly matched: boolean;
+  readonly transition: TurnTransitionResult;
+}
+
+export interface ScavengerHuntState {
+  readonly currentRound: number;
+  readonly targetScore: number;
+  readonly currentPrompt: string;
+  readonly lastClaimedByTeamId: string | null;
+  readonly lastClaimedByNickname: string | null;
+}
+
+export interface ScavengerClaimRequest {
+  readonly playerId: string;
 }

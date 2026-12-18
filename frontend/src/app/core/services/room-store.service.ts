@@ -48,6 +48,20 @@ export class RoomStoreService implements OnDestroy {
     }
   });
 
+  readonly memoryGridSize = computed<number>(() => {
+    const raw = this.roomState()?.settingsPayload;
+    if (!raw) {
+      return 24;
+    }
+    try {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const val = Number(parsed['memoryGridSize'] ?? parsed['memory_grid_size'] ?? 24);
+      return val === 16 || val === 36 ? val : 24;
+    } catch {
+      return 24;
+    }
+  });
+
   setCurrentPlayerId(playerId: string | null): void {
     this.currentPlayerIdState.set(playerId);
     if (typeof localStorage !== 'undefined') {
@@ -110,16 +124,27 @@ export class RoomStoreService implements OnDestroy {
   }
 
   async updateAgeCaptureChallenges(roomId: string, enabled: boolean): Promise<boolean> {
+    return this.updateSettings(roomId, enabled, this.memoryGridSize());
+  }
+
+  async updateMemoryGridSize(roomId: string, gridSize: number): Promise<boolean> {
+    return this.updateSettings(roomId, this.enableAgeCaptureChallenges(), gridSize);
+  }
+
+  private async updateSettings(roomId: string, enabled: boolean, memoryGridSize: number): Promise<boolean> {
     this.errorState.set(null);
     try {
       await firstValueFrom(
-        this.roomApi.updateSettings(roomId, { enableAgeCaptureChallenges: enabled })
+        this.roomApi.updateSettings(roomId, { enableAgeCaptureChallenges: enabled, memoryGridSize })
       );
       this.roomState.update((current) =>
         current
           ? {
               ...current,
-              settingsPayload: JSON.stringify({ enable_age_capture_challenges: enabled })
+              settingsPayload: JSON.stringify({
+                enable_age_capture_challenges: enabled,
+                memoryGridSize
+              })
             }
           : current
       );
@@ -151,6 +176,10 @@ export class RoomStoreService implements OnDestroy {
           }
         : current
     );
+  }
+
+  setRoomState(state: RoomStateDto): void {
+    this.roomState.set(state);
   }
 
   async leaveRoom(): Promise<void> {

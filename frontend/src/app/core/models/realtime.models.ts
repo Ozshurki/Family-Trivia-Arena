@@ -1,4 +1,4 @@
-export type GameModeType = 'territories' | 'bomb' | 'monsters' | 'map_race';
+export type GameModeType = 'territories' | 'bomb' | 'monsters' | 'map_race' | 'memory' | 'scavenger';
 
 export type RoomStatus = 'lobby' | 'active' | 'duel' | 'champion_duel' | 'finished';
 

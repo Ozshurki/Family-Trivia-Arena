@@ -95,6 +95,7 @@ describe('GameArenaShellComponent E2E', () => {
             players: () => roomSignal()?.players ?? [],
             currentPlayerId: () => 'p-1',
             currentPlayer: () => roomSignal()?.players[0] ?? null,
+            isLoading: () => false,
             loadRoom: loadRoomMock,
             applyLocalTransition: vi.fn()
           }

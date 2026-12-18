@@ -55,6 +55,124 @@ public sealed class GameOrchestrator
         return room;
     }
 
+    public async Task<Room> RestartRoomAsync(
+        Guid roomId,
+        RestartGameRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var room = await GetRoomOrThrowAsync(roomId, cancellationToken);
+
+        foreach (var team in room.Teams)
+        {
+            team.Score = 0;
+            await _roomRepository.UpdateTeamScoreAsync(team.Id, 0, cancellationToken);
+        }
+
+        if (request.NextGameMode.HasValue)
+        {
+            room.GameMode = request.NextGameMode.Value;
+        }
+
+        if (request.ResetTeams)
+        {
+            foreach (var player in room.Players)
+            {
+                player.TeamId = null;
+                await _roomRepository.UpdatePlayerTeamAsync(player.Id, null, cancellationToken);
+            }
+
+            room.Status = RoomStatus.Lobby;
+            room.StatePayload = "{}";
+            await _roomRepository.UpdateAsync(room, cancellationToken);
+            await _stateBroadcaster.BroadcastTransitionAsync(
+                room.Id,
+                new TurnTransitionResult(RoomStatus.Lobby, room.StatePayload),
+                cancellationToken);
+            return room;
+        }
+
+        var strategy = GetStrategy(room.GameMode);
+        room.StatePayload = await strategy.InitializeStateAsync(room, cancellationToken);
+        room.Status = RoomStatus.Active;
+
+        await _roomRepository.UpdateAsync(room, cancellationToken);
+        await _stateBroadcaster.BroadcastTransitionAsync(
+            room.Id,
+            new TurnTransitionResult(RoomStatus.Active, room.StatePayload),
+            cancellationToken);
+
+        return room;
+    }
+
+    public async Task<MemoryFlipPairResponse> FlipMemoryPairAsync(
+        Guid roomId,
+        MemoryFlipPairRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var room = await GetRoomOrThrowAsync(roomId, cancellationToken);
+        var player = room.Players.FirstOrDefault(p => p.Id == request.PlayerId)
+            ?? throw new KeyNotFoundException($"Player '{request.PlayerId}' was not found in room '{roomId}'.");
+
+        var memoryStrategy = GetStrategy(room.GameMode) as IMemoryMatchable
+            ?? throw new InvalidOperationException($"Game mode '{room.GameMode}' does not support Memory card flipping.");
+
+        var result = await memoryStrategy.FlipPairAsync(
+            room,
+            player,
+            request.FirstIndex,
+            request.SecondIndex,
+            cancellationToken);
+
+        room.Status = result.Transition.NextStatus;
+        room.StatePayload = result.Transition.UpdatedStatePayload;
+
+        if (result.Matched && player.TeamId.HasValue)
+        {
+            var team = room.Teams.FirstOrDefault(t => t.Id == player.TeamId.Value);
+            if (team is not null)
+            {
+                await _roomRepository.UpdateTeamScoreAsync(team.Id, team.Score, cancellationToken);
+            }
+        }
+
+        await _roomRepository.UpdateAsync(room, cancellationToken);
+        await _stateBroadcaster.BroadcastTransitionAsync(room.Id, result.Transition, cancellationToken);
+
+        return result;
+    }
+
+    public async Task<TurnTransitionResult> ClaimScavengerItemAsync(
+        Guid roomId,
+        ScavengerClaimRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var room = await GetRoomOrThrowAsync(roomId, cancellationToken);
+        var player = room.Players.FirstOrDefault(p => p.Id == request.PlayerId)
+            ?? throw new KeyNotFoundException($"Player '{request.PlayerId}' was not found in room '{roomId}'.");
+
+        var scavengerStrategy = GetStrategy(room.GameMode) as IScavengerHuntable
+            ?? throw new InvalidOperationException($"Game mode '{room.GameMode}' does not support Scavenger Hunt.");
+
+        var transition = await scavengerStrategy.ClaimFoundAsync(room, player, cancellationToken);
+
+        room.Status = transition.NextStatus;
+        room.StatePayload = transition.UpdatedStatePayload;
+
+        if (player.TeamId.HasValue)
+        {
+            var team = room.Teams.FirstOrDefault(t => t.Id == player.TeamId.Value);
+            if (team is not null)
+            {
+                await _roomRepository.UpdateTeamScoreAsync(team.Id, team.Score, cancellationToken);
+            }
+        }
+
+        await _roomRepository.UpdateAsync(room, cancellationToken);
+        await _stateBroadcaster.BroadcastTransitionAsync(room.Id, transition, cancellationToken);
+
+        return transition;
+    }
+
     public async Task<QuestionDto> DispatchQuestionAsync(
         Guid roomId,
         DispatchQuestionRequest request,
@@ -68,7 +186,8 @@ public sealed class GameOrchestrator
             room.Id,
             player.AgeGroup,
             request.PreferredType,
-            cancellationToken);
+            cancellationToken,
+            request.ExcludeQuestionIds);
     }
 
     public async Task<SubmitAnswerResponse> SubmitAnswerAsync(
@@ -85,6 +204,11 @@ public sealed class GameOrchestrator
 
         var isCorrect = _answerEvaluator.Evaluate(question, request.SelectedOption);
         var strategy = GetStrategy(room.GameMode);
+
+        if (strategy is ITileTargetable tileTargetable && request.TargetTileIndex.HasValue)
+        {
+            tileTargetable.SelectTargetTile(room, player.Id, request.TargetTileIndex.Value);
+        }
 
         var transition = await strategy.ProcessAnswerAsync(
             room,

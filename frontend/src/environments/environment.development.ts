@@ -2,7 +2,7 @@ import type { AppEnvironment } from './environment.model';
 
 export const environment: AppEnvironment = {
   production: false,
-  supabaseUrl: 'http://127.0.0.1:54321',
-  supabaseAnonKey: 'YOUR_LOCAL_SUPABASE_ANON_KEY',
-  apiBaseUrl: 'http://localhost:5000/api'
+  supabaseUrl: 'https://xfasthzktnwavprepuzh.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Avc-QNSymRZ2hRgg_VLzDg_GAVAkSjU',
+  apiBaseUrl: 'http://localhost:5159/api'
 };

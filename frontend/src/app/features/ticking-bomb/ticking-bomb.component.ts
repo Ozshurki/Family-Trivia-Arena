@@ -1,5 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
   BombTeamState,
@@ -12,11 +11,12 @@ import { AudioService } from '../../core/services/audio.service';
 import { GameApiService } from '../../core/services/game-api.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
 import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
+import { GameResultBannerComponent } from '../../shared/components/game-result-banner/game-result-banner.component';
 import { QuestionCardComponent } from '../../shared/components/question-card/question-card.component';
 
 @Component({
   selector: 'app-ticking-bomb',
-  imports: [QuestionCardComponent, RouterLink],
+  imports: [GameResultBannerComponent, QuestionCardComponent],
   template: `
     <div class="space-y-4">
       <!-- Teams & Lives -->
@@ -44,21 +44,14 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
 
       <!-- Finished Banner -->
       @if (roomStore.room()?.status === 'finished') {
-        <section class="bg-[#171f33] border-2 border-[#4edea3] rounded-3xl p-6 text-center space-y-3 shadow-2xl">
-          <div class="text-4xl">🏆</div>
-          <h2 class="text-2xl font-extrabold text-white">הפצצה נוטרלה — סיום משחק!</h2>
-          @if (leadingTeam(); as winner) {
-            <p class="text-base font-bold text-[#4edea3]">
-              הקבוצה המנצחת: {{ winner.name }} ({{ winner.score }} נקודות)
-            </p>
-          }
-          <a
-            routerLink="/"
-            class="inline-flex min-h-[56px] px-6 rounded-2xl bg-[#38bdf8] text-[#00354a] font-extrabold items-center justify-center"
-          >
-            משחק חדש
-          </a>
-        </section>
+        <app-game-result-banner
+          [myTeamId]="roomStore.currentPlayer()?.teamId ?? null"
+          [winnerTeamId]="leadingTeam()?.id ?? null"
+          [winnerTeamName]="leadingTeam()?.name ?? ''"
+          [winnerEmoji]="'💣'"
+          [winnerScore]="leadingTeam()?.score ?? 0"
+          [headline]="'הפצצה נוטרלה!'"
+        />
       }
 
       <!-- Burning Fuse & Bomb Visual -->
@@ -163,14 +156,6 @@ import { QuestionCardComponent } from '../../shared/components/question-card/que
             >
               שאלת טריוויה מהירה 🎯
             </button>
-            <button
-              type="button"
-              [disabled]="isDispatching()"
-              (click)="drawQuestion('action')"
-              class="w-full min-h-[60px] rounded-2xl bg-[#f59e0b] hover:bg-[#ffc174] disabled:opacity-50 text-[#472a00] font-extrabold text-base shadow-lg active:scale-[0.98] transition-all"
-            >
-              משימת פעולה משפחתית (+2 לרצף) 🎭
-            </button>
           </div>
         }
       }
@@ -188,15 +173,14 @@ export class TickingBombComponent implements OnInit, OnDestroy {
 
   private readonly nowMs = signal(Date.now());
   private readonly localQuestion = signal<QuestionPayload | null>(null);
+  private readonly recentQuestionIds: string[] = [];
   protected readonly isDispatching = signal(false);
   protected readonly flashHits = signal(0);
   protected readonly isResolvingDuel = signal(false);
 
   protected readonly roomId = computed(() => this.roomStore.room()?.id ?? '');
 
-  protected readonly activeQuestion = computed(
-    () => this.localQuestion() ?? this.realtime.latestQuestion()
-  );
+  protected readonly activeQuestion = computed(() => this.localQuestion());
 
   protected readonly bombState = computed<TickingBombState | null>(() => {
     const raw = this.roomStore.room()?.statePayload;
@@ -247,6 +231,22 @@ export class TickingBombComponent implements OnInit, OnDestroy {
     return teams.length > 0 ? teams.sort((a, b) => b.score - a.score)[0] : null;
   });
 
+  private readonly autoDrawCooldown = signal(false);
+
+  constructor() {
+    effect(() => {
+      const status = this.roomStore.room()?.status;
+      const holding = this.isMyTeamHolding();
+      const hasQuestion = this.activeQuestion() !== null;
+      const dispatching = this.isDispatching();
+      const cooling = this.autoDrawCooldown();
+
+      if (status === 'active' && holding && !hasQuestion && !dispatching && !cooling) {
+        void this.drawQuestion();
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.timerHandle = setInterval(() => {
       this.nowMs.set(Date.now());
@@ -283,8 +283,18 @@ export class TickingBombComponent implements OnInit, OnDestroy {
     this.isDispatching.set(true);
     try {
       const question = await firstValueFrom(
-        this.gameApi.dispatchQuestion(rid, { playerId: pid, preferredType })
+        this.gameApi.dispatchQuestion(rid, {
+          playerId: pid,
+          preferredType,
+          ...(this.recentQuestionIds.length > 0
+            ? { excludeQuestionIds: [...this.recentQuestionIds] }
+            : {})
+        })
       );
+      this.recentQuestionIds.push(question.id);
+      if (this.recentQuestionIds.length > 15) {
+        this.recentQuestionIds.shift();
+      }
       this.localQuestion.set(question);
       this.audio.playEffect('tick');
     } finally {
@@ -303,9 +313,12 @@ export class TickingBombComponent implements OnInit, OnDestroy {
       this.audio.playEffect('duel');
     }
 
+    this.autoDrawCooldown.set(true);
     setTimeout(() => {
       this.localQuestion.set(null);
-    }, 900);
+      this.realtime.clearLatestQuestion();
+      this.autoDrawCooldown.set(false);
+    }, 700);
   }
 
   protected async registerFlashHit(): Promise<void> {

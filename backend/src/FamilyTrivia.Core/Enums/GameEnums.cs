@@ -8,7 +8,9 @@ public enum GameModeType
     Territories,
     Bomb,
     Monsters,
-    MapRace
+    MapRace,
+    Memory,
+    Scavenger
 }
 
 /// <summary>

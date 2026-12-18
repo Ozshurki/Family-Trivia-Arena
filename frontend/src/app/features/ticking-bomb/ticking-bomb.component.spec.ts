@@ -84,7 +84,7 @@ describe('TickingBombComponent', () => {
         },
         {
           provide: SupabaseRealtimeService,
-          useValue: { latestQuestion: signal(null) }
+          useValue: { latestQuestion: signal(null), clearLatestQuestion: vi.fn() }
         },
         {
           provide: GameApiService,
@@ -108,7 +108,7 @@ describe('TickingBombComponent', () => {
     }).compileComponents();
   });
 
-  it('should display bomb timer, streak, and dispatch action challenge', async () => {
+  it('should display bomb timer, streak, and auto-dispatch question for holding team', async () => {
     const fixture = TestBed.createComponent(TickingBombComponent);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -116,17 +116,9 @@ describe('TickingBombComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('2 / 3');
     expect(compiled.textContent).toContain('❤️❤️❤️');
-
-    const actionBtn = Array.from(compiled.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('משימת פעולה משפחתית')
-    ) as HTMLButtonElement;
-    actionBtn.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
     expect(dispatchQuestionMock).toHaveBeenCalledWith('r-1', {
       playerId: 'p-1',
-      preferredType: 'action'
+      preferredType: undefined
     });
     expect(compiled.textContent).toContain('קפצו על רגל אחת 5 פעמים!');
   });

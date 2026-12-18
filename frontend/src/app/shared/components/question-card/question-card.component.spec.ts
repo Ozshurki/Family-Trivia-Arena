@@ -62,7 +62,7 @@ describe('QuestionCardComponent', () => {
     }).compileComponents();
   });
 
-  it('should auto-speak Hebrew question for kids and submit selected option', async () => {
+  it('should not auto-speak on load, speak on button click, and submit selected option', async () => {
     const fixture = TestBed.createComponent(QuestionCardComponent);
     fixture.componentRef.setInput('roomId', 'r-1');
     fixture.componentRef.setInput('playerId', 'p-1');
@@ -75,9 +75,12 @@ describe('QuestionCardComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(speakQuestionMock).toHaveBeenCalledWith('איזו חיה זו? 🐘', emojiQuestion.options);
+    expect(speakQuestionMock).not.toHaveBeenCalled();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    const speakBtn = compiled.querySelector('button[aria-label="הקרא שאלה"]') as HTMLButtonElement;
+    speakBtn.click();
+    expect(speakQuestionMock).toHaveBeenCalledWith('איזו חיה זו? 🐘', emojiQuestion.options);
     const optionButtons = Array.from(compiled.querySelectorAll('button')).filter((b) =>
       b.textContent?.includes('פיל')
     );

@@ -404,8 +404,69 @@
         <li>ניהול טיימרים (<code class="tag">ITimeSensitive</code>) בשרת בלבד באמצעות <code class="tag">BackgroundService</code> + <code class="tag">PeriodicTimer</code>, עם שמירת <code class="tag">expires_at_utc</code> ב-<code class="tag">state_payload</code> לתצוגה חלקה במובייל.</li>
         <li>שימוש ב-<code class="tag">Supabase Realtime Broadcast</code> לתנועה רציפה מהירה במצב <code class="tag">map_race</code>, לצד <code class="tag">Postgres Changes</code> לעדכוני מצב חדר ודו-קרב (ואימות פגיעות/כיבוש ב-<code class="tag">.NET 9</code> בלבד).</li>
         <li>התאמת <strong>Mobile-First PWA</strong> מלאה (<code class="tag">100dvh</code>, <code class="tag">touch-action: manipulation</code>, כפתורי <code class="tag">&gt;= 56px</code> ושחרור מנוע אודיו בלחיצת כניסה).</li>
+        <li>בכל משימת פיתוח Frontend (<code class="tag">Angular 21 + Tailwind CSS</code>), יש להיצמד למסכי ה-UI המאושרים בפרויקט <strong>Stitch</strong> (ראו סעיף 06 להלן).</li>
         <li>עדכון קבצי <code class="tag">project_context.html</code> ו-<code class="tag">docs/erd.md</code> בכל שינוי ארכיטקטוני או שינוי סכמה עתידי.</li>
       </ul>
+    </section>
+
+    <!-- 7. Stitch UI Design Reference -->
+    <section class="bg-[#1e293b]/90 border border-emerald-500/40 rounded-2xl p-6 sm:p-7 mt-6 shadow-lg">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-slate-700/80">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-sm border border-emerald-400/40">06</span>
+          <h2 class="text-xl font-bold text-emerald-300">עיצוב UI ומסכים מאושרים (Google Stitch)</h2>
+        </div>
+        <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30" dir="ltr">Status: Approved</span>
+      </div>
+
+      <p class="text-slate-300 text-sm leading-relaxed mb-4">
+        כל מסכי הממשק עוצבו ואושרו ב-<strong>Stitch</strong> תחת שפה עיצובית אחידה (<code class="tag">Mobile-First</code>, <code class="tag">RTL</code>, פונט <code class="tag">Rubik</code>, כפתורי מגע <code class="tag">&gt;= 56px</code>). סוכני Frontend יכולים לשלוף את קוד ה-HTML/CSS או צילומי המסך ישירות דרך שרת ה-MCP של <code class="tag">StitchMCP</code> (<code class="tag">get_screen</code> / <code class="tag">download_file</code>).
+      </p>
+
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="space-y-1">
+          <div><strong class="text-white">Stitch Project ID:</strong> <code class="tag">8455058162942468358</code></div>
+          <div><strong class="text-white">Design System ID:</strong> <code class="tag">assets/d681642dc9574374b3823ddc116f8dc5</code></div>
+        </div>
+        <a href="https://stitch.withgoogle.com/projects/8455058162942468358" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold transition-colors">
+          🎨 פתח פרויקט ב-Stitch
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">1. מסך כניסה (Join Room)</span>
+          <code class="tag">a9e666008c4e432983c4aaa352f3d1f7</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">2. לובי חי (Lobby)</span>
+          <code class="tag">28f80f1346fe4da7946f7319b6bd0a4a</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">3. כרטיס שאלה (Question Card)</span>
+          <code class="tag">975b2adec4aa4b2aabbbe3cd359c2f1d</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">4. דו-קרב חי 1v1 (Live Duel)</span>
+          <code class="tag">dff0b51d477346c2a1c1306fc41289ce</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">5. כיבוש הטריטוריות (Territories)</span>
+          <code class="tag">efee16beca5149d08ed73dcdeb08bf33</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">6. הפצצה המתקתקת (Ticking Bomb)</span>
+          <code class="tag">4a5aa8e4db7e4bd487a421c3209d7983</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">7. קרב המפלצות (Monster Battle)</span>
+          <code class="tag">000383c6eb7e41b2ba567c5d07890c50</code>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
+          <span class="text-slate-200 font-medium">8. מרוץ המפה 2v2 (Map Race)</span>
+          <code class="tag">ab0f15efbf04402fb09345d809974618</code>
+        </div>
+      </div>
     </section>
 
   </div>

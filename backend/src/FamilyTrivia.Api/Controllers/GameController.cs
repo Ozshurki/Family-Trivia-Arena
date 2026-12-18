@@ -162,4 +162,75 @@ public sealed class GameController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    [HttpPost("memory/pair")]
+    public async Task<ActionResult<MemoryFlipPairResponse>> FlipMemoryPair(
+        Guid roomId,
+        [FromBody] MemoryFlipPairRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _orchestrator.FlipMemoryPairAsync(roomId, request, cancellationToken);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("scavenger/claim")]
+    public async Task<ActionResult<TurnTransitionResult>> ClaimScavengerItem(
+        Guid roomId,
+        [FromBody] ScavengerClaimRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _orchestrator.ClaimScavengerItemAsync(roomId, request, cancellationToken);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("restart")]
+    public async Task<ActionResult<RoomStateDto>> RestartGame(
+        Guid roomId,
+        [FromBody] RestartGameRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var room = await _orchestrator.RestartRoomAsync(roomId, request, cancellationToken);
+            return Ok(new RoomStateDto(
+                room.Id,
+                room.Code,
+                room.GameMode,
+                room.Status,
+                room.SettingsPayload,
+                room.StatePayload,
+                room.Teams.Select(t => new TeamDto(t.Id, t.Name, t.Color, t.Score)).ToList(),
+                room.Players.Select(p => new PlayerDto(p.Id, p.TeamId, p.Nickname, p.Avatar, p.AgeGroup, p.IsHost)).ToList()));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

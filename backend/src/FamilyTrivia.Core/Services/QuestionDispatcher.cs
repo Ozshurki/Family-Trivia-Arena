@@ -22,9 +22,14 @@ public sealed class QuestionDispatcher
         Guid roomId,
         AgeGroupType ageGroup,
         QuestionType? preferredType = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IReadOnlyCollection<Guid>? excludeQuestionIds = null)
     {
-        var question = await _questionRepository.GetRandomAsync(ageGroup, preferredType, cancellationToken)
+        var question = await _questionRepository.GetRandomAsync(
+                ageGroup,
+                preferredType,
+                excludeQuestionIds,
+                cancellationToken)
             ?? throw new InvalidOperationException($"No question available for age group '{ageGroup}'.");
 
         var dto = question.ToDto();

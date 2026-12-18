@@ -305,4 +305,59 @@ public sealed class TerritoriesStrategyTests
         Assert.Equal(RoomStatus.Active, submit.Transition.NextStatus);
         Assert.Single(rooms.RoundTurns);
     }
+
+    [Fact]
+    public async Task SelectTargetTile_AndWrongAnswer_Applies5SecondCooldownAndAllowsCaptureAfterExpiry()
+    {
+        var clock = new TestTimeProvider(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
+        var (room, teamA, _, playerA, _, question) = CreateTestRoom();
+        var strategy = new TerritoriesStrategy(clock);
+        room.StatePayload = await strategy.InitializeStateAsync(room);
+
+        strategy.SelectTargetTile(room, playerA.Id, 6);
+        var wrongResult = await strategy.ProcessAnswerAsync(room, playerA, question, isCorrect: false, "3");
+        room.StatePayload = wrongResult.UpdatedStatePayload;
+
+        var stateAfterWrong = JsonSerializer.Deserialize<TerritoriesStrategy.TerritoriesBoardState>(room.StatePayload, JsonOptions)!;
+        Assert.Null(stateAfterWrong.Tiles[6].OwnerTeamId);
+        Assert.True(stateAfterWrong.TileCooldowns.ContainsKey($"{teamA.Id}:6"));
+
+        // Immediate retry during 5s cooldown throws
+        strategy.SelectTargetTile(room, playerA.Id, 6);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            strategy.ProcessAnswerAsync(room, playerA, question, isCorrect: true, "4"));
+
+        // Advance past 5s cooldown -> capture succeeds on tile 6
+        clock.Advance(TerritoriesStrategy.TileCooldownDuration + TimeSpan.FromSeconds(1));
+        strategy.SelectTargetTile(room, playerA.Id, 6);
+        var successResult = await strategy.ProcessAnswerAsync(room, playerA, question, isCorrect: true, "4");
+        var stateAfterSuccess = JsonSerializer.Deserialize<TerritoriesStrategy.TerritoriesBoardState>(successResult.UpdatedStatePayload, JsonOptions)!;
+
+        Assert.Equal(teamA.Id, stateAfterSuccess.Tiles[6].OwnerTeamId);
+    }
+
+    [Fact]
+    public async Task SelectTargetTile_CompletingRowOf4_FinishesGameImmediatelyWithWinningLine()
+    {
+        var (room, teamA, _, playerA, _, question) = CreateTestRoom();
+        var strategy = new TerritoriesStrategy();
+        room.StatePayload = await strategy.InitializeStateAsync(room);
+
+        // TeamA starts with tile 0; capture tiles 1, 2, 3 to complete top row [0, 1, 2, 3]
+        foreach (var tileIdx in new[] { 1, 2 })
+        {
+            strategy.SelectTargetTile(room, playerA.Id, tileIdx);
+            var step = await strategy.ProcessAnswerAsync(room, playerA, question, isCorrect: true, "4");
+            room.StatePayload = step.UpdatedStatePayload;
+            Assert.Equal(RoomStatus.Active, step.NextStatus);
+        }
+
+        strategy.SelectTargetTile(room, playerA.Id, 3);
+        var winResult = await strategy.ProcessAnswerAsync(room, playerA, question, isCorrect: true, "4");
+        var winState = JsonSerializer.Deserialize<TerritoriesStrategy.TerritoriesBoardState>(winResult.UpdatedStatePayload, JsonOptions)!;
+
+        Assert.Equal(RoomStatus.Finished, winResult.NextStatus);
+        Assert.Equal(teamA.Id, winResult.WinnerTeamId);
+        Assert.Equal(new[] { 0, 1, 2, 3 }, winState.WinningLineIndices);
+    }
 }

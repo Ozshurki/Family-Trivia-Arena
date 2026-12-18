@@ -136,6 +136,7 @@ export class QuestionCardComponent implements OnDestroy {
   readonly question = input.required<QuestionPayload>();
   readonly ageGroup = input<AgeGroupType>('kids');
   readonly disabled = input<boolean>(false);
+  readonly targetTileIndex = input<number | null>(null);
 
   readonly answered = output<SubmitAnswerResponse>();
 
@@ -161,16 +162,11 @@ export class QuestionCardComponent implements OnDestroy {
 
   constructor() {
     effect(() => {
-      const currentQuestion = this.question();
+      this.question();
       this.selectedOption.set(null);
       this.answerResult.set(null);
       this.errorMessage.set(null);
       this.isSubmitting.set(false);
-
-      if (this.ageGroup() === 'kids') {
-        const spokenOptions = currentQuestion.type === 'action' ? [] : currentQuestion.options;
-        this.audio.speakQuestion(currentQuestion.prompt, spokenOptions);
-      }
     });
   }
 
@@ -194,11 +190,13 @@ export class QuestionCardComponent implements OnDestroy {
     this.errorMessage.set(null);
 
     try {
+      const tileIndex = this.targetTileIndex();
       const response = await firstValueFrom(
         this.gameApi.submitAnswer(this.roomId(), {
           playerId: this.playerId(),
           questionId: this.question().id,
-          selectedOption: option
+          selectedOption: option,
+          ...(tileIndex !== null ? { targetTileIndex: tileIndex } : {})
         })
       );
 

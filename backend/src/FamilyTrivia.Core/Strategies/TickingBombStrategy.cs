@@ -14,6 +14,8 @@ namespace FamilyTrivia.Core.Strategies;
 public sealed class TickingBombStrategy : IGameModeStrategy, ITimeSensitive, IDuelTriggerable
 {
     public const int InitialRoundDurationSeconds = 30;
+    public const int InitialPassDurationSeconds = 20;
+    public const int PassEscalationStepSeconds = 2;
     public const int MinRoundDurationSeconds = 10;
     public const int MinPassRemainingSeconds = 8;
     public const int StreakToPassBomb = 3;
@@ -112,30 +114,29 @@ public sealed class TickingBombStrategy : IGameModeStrategy, ITimeSensitive, IDu
         var playerTeam = room.Teams.FirstOrDefault(t => t.Id == player.TeamId.Value)
             ?? throw new KeyNotFoundException($"Team '{player.TeamId}' was not found in room '{room.Id}'.");
 
-        var isAction = question.Type == QuestionType.Action;
-        playerTeam.Score += isAction ? ActionAnswerPoints : StandardAnswerPoints;
-        state.CurrentStreak += isAction ? ActionTaskStreakBonus : 1;
+        var isBonusChallenge = question.Type is QuestionType.Action or QuestionType.Emoji;
+        playerTeam.Score += isBonusChallenge ? ActionAnswerPoints : StandardAnswerPoints;
+        state.CurrentStreak += isBonusChallenge ? ActionTaskStreakBonus : 1;
 
         if (state.CurrentStreak < state.StreakTarget)
         {
-            state.LastEvent = isAction ? "action_challenge_completed" : "correct_answer_streak_progress";
+            state.LastEvent = isBonusChallenge ? "action_challenge_completed" : "correct_answer_streak_progress";
             return Task.FromResult(new TurnTransitionResult(
                 RoomStatus.Active,
                 SerializeState(state)));
         }
 
-        // Streak reached target: pass the bomb to the next active team.
+        // Streak reached target: pass the bomb and reset to an escalating full pass timer.
         var now = _timeProvider.GetUtcNow();
         var nextHolderTeamId = SelectNextActiveTeamId(state, state.HolderTeamId);
         state.HolderTeamId = nextHolderTeamId;
         state.CurrentStreak = 0;
         state.PassesInRound++;
 
-        var minimumExpiresAt = now.AddSeconds(MinPassRemainingSeconds);
-        if (state.ExpiresAtUtc < minimumExpiresAt)
-        {
-            state.ExpiresAtUtc = minimumExpiresAt;
-        }
+        var passDurationSeconds = Math.Max(
+            MinRoundDurationSeconds,
+            InitialPassDurationSeconds - (state.PassesInRound - 1) * PassEscalationStepSeconds);
+        state.ExpiresAtUtc = now.AddSeconds(passDurationSeconds);
 
         var activeTeamCount = state.Teams.Count(t => !t.IsEliminated);
         if (state.PassesInRound >= activeTeamCount)
@@ -177,6 +178,14 @@ public sealed class TickingBombStrategy : IGameModeStrategy, ITimeSensitive, IDu
                 UpdatedStatePayload: room.StatePayload));
         }
 
+        if (string.IsNullOrWhiteSpace(room.StatePayload) || room.StatePayload == "{}")
+        {
+            return Task.FromResult(new ActionTransitionResult(
+                Accepted: false,
+                NextStatus: room.Status,
+                UpdatedStatePayload: room.StatePayload));
+        }
+
         var state = DeserializeState(room.StatePayload);
         if (utcNow < state.ExpiresAtUtc)
         {
@@ -186,8 +195,14 @@ public sealed class TickingBombStrategy : IGameModeStrategy, ITimeSensitive, IDu
                 UpdatedStatePayload: room.StatePayload));
         }
 
-        var holderState = state.Teams.FirstOrDefault(t => t.TeamId == state.HolderTeamId)
-            ?? throw new InvalidOperationException($"Bomb holder team '{state.HolderTeamId}' not found in state.");
+        var holderState = state.Teams.FirstOrDefault(t => t.TeamId == state.HolderTeamId);
+        if (holderState is null)
+        {
+            return Task.FromResult(new ActionTransitionResult(
+                Accepted: false,
+                NextStatus: room.Status,
+                UpdatedStatePayload: room.StatePayload));
+        }
 
         holderState.Lives = Math.Max(0, holderState.Lives - 1);
         if (holderState.Lives == 0)

@@ -38,6 +38,8 @@ internal static class SupabaseHttpHelpers
         GameModeType.Bomb => "bomb",
         GameModeType.Monsters => "monsters",
         GameModeType.MapRace => "map_race",
+        GameModeType.Memory => "memory",
+        GameModeType.Scavenger => "scavenger",
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null)
     };
 
@@ -47,6 +49,8 @@ internal static class SupabaseHttpHelpers
         "bomb" => GameModeType.Bomb,
         "monsters" => GameModeType.Monsters,
         "map_race" => GameModeType.MapRace,
+        "memory" => GameModeType.Memory,
+        "scavenger" => GameModeType.Scavenger,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown game_mode_type.")
     };
 

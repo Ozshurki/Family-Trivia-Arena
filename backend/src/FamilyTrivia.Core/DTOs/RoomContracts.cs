@@ -9,7 +9,8 @@ public sealed record CreateRoomRequest(
     string HostAvatar,
     AgeGroupType HostAgeGroup,
     Guid HostAuthUserId,
-    bool EnableAgeCaptureChallenges = false);
+    bool EnableAgeCaptureChallenges = false,
+    int MemoryGridSize = 24);
 
 public sealed record CreateRoomResponse(
     Guid RoomId,
@@ -35,17 +36,36 @@ public sealed record CreateTeamRequest(string Name, string Color);
 
 public sealed record AssignTeamRequest(Guid PlayerId, Guid TeamId);
 
-public sealed record UpdateRoomSettingsRequest(bool EnableAgeCaptureChallenges);
+public sealed record UpdateRoomSettingsRequest(
+    bool EnableAgeCaptureChallenges,
+    int? MemoryGridSize = null);
 
-public sealed record DispatchQuestionRequest(Guid PlayerId, QuestionType? PreferredType = null);
+public sealed record DispatchQuestionRequest(
+    Guid PlayerId,
+    QuestionType? PreferredType = null,
+    IReadOnlyList<Guid>? ExcludeQuestionIds = null);
 
-public sealed record SubmitAnswerRequest(Guid PlayerId, Guid QuestionId, string SelectedOption);
+public sealed record SubmitAnswerRequest(
+    Guid PlayerId,
+    Guid QuestionId,
+    string SelectedOption,
+    int? TargetTileIndex = null);
 
 public sealed record SubmitAnswerResponse(bool IsCorrect, TurnTransitionResult Transition);
 
 public sealed record ResolveDuelRequest(Guid ChallengerId, Guid OpponentId, Guid WinnerPlayerId);
 
 public sealed record ResolveChampionDuelRequest(Guid WinnerPlayerId);
+
+public sealed record RestartGameRequest(
+    GameModeType? NextGameMode = null,
+    bool ResetTeams = false);
+
+public sealed record MemoryFlipPairRequest(Guid PlayerId, int FirstIndex, int SecondIndex);
+
+public sealed record MemoryFlipPairResponse(bool Matched, TurnTransitionResult Transition);
+
+public sealed record ScavengerClaimRequest(Guid PlayerId);
 
 public sealed record TeamDto(Guid Id, string Name, string Color, int Score);
 

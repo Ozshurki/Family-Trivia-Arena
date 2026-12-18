@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Subscription, firstValueFrom } from 'rxjs';
 import type {
   MapRaceAbilityType,
@@ -15,6 +14,7 @@ import { AudioService } from '../../core/services/audio.service';
 import { GameApiService } from '../../core/services/game-api.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
 import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
+import { GameResultBannerComponent } from '../../shared/components/game-result-banner/game-result-banner.component';
 import { QuestionCardComponent } from '../../shared/components/question-card/question-card.component';
 
 interface AbilityMeta {
@@ -36,7 +36,7 @@ const ABILITIES: readonly AbilityMeta[] = [
 
 @Component({
   selector: 'app-map-race-arena',
-  imports: [QuestionCardComponent, RouterLink],
+  imports: [GameResultBannerComponent, QuestionCardComponent],
   template: `
     <div class="space-y-3">
       <!-- Scoreboard Header -->
@@ -59,24 +59,14 @@ const ABILITIES: readonly AbilityMeta[] = [
 
       <!-- Finished Screen -->
       @if (roomStore.room()?.status === 'finished') {
-        <section class="bg-[#171f33] border-2 border-[#4edea3] rounded-3xl p-6 text-center space-y-3 shadow-2xl">
-          <div class="text-4xl">👑</div>
-          <h2 class="text-2xl font-extrabold text-white">מרוץ המפה הוכרע!</h2>
-          @if (championTeam(); as winnerTeam) {
-            <p class="text-base font-bold text-[#4edea3]">
-              הקבוצה המנצחת: {{ winnerTeam.name }} ({{ winnerTeam.score }} נקודות)
-            </p>
-          }
-          @if (lastWinnerName(); as champName) {
-            <p class="text-sm font-extrabold text-[#ffc174]">האלוף הבלעדי: {{ champName }} 🏆</p>
-          }
-          <a
-            routerLink="/"
-            class="inline-flex min-h-[56px] px-6 rounded-2xl bg-[#38bdf8] text-[#00354a] font-extrabold items-center justify-center"
-          >
-            משחק חדש
-          </a>
-        </section>
+        <app-game-result-banner
+          [myTeamId]="roomStore.currentPlayer()?.teamId ?? null"
+          [winnerTeamId]="championTeam()?.id ?? null"
+          [winnerTeamName]="championTeam()?.name ?? ''"
+          [winnerEmoji]="'👑'"
+          [winnerScore]="championTeam()?.score ?? 0"
+          [headline]="lastWinnerName() ? 'האלוף הבלעדי: ' + lastWinnerName() + ' 🏆' : 'מרוץ המפה הוכרע!'"
+        />
       } @else if (roomStore.room()?.status === 'champion_duel') {
         <!-- Champion Intra-Team Duel -->
         <section

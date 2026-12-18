@@ -30,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<IGameModeStrategy, TickingBombStrategy>();
         services.AddScoped<IGameModeStrategy, MonsterBattleStrategy>();
         services.AddScoped<IGameModeStrategy, MapRaceStrategy>();
+        services.AddScoped<IGameModeStrategy, MemoryStrategy>();
+        services.AddScoped<IGameModeStrategy, ScavengerStrategy>();
 
         services.AddScoped<RoomManager>();
         services.AddScoped<QuestionDispatcher>();

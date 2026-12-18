@@ -6,7 +6,8 @@ namespace FamilyTrivia.Core.Models;
 /// Typed room configuration extracted from <c>rooms.settings_payload</c>.
 /// </summary>
 public sealed record RoomSettings(
-    bool EnableAgeCaptureChallenges = false);
+    bool EnableAgeCaptureChallenges = false,
+    int MemoryGridSize = 24);
 
 /// <summary>
 /// Details for initiating a 1v1 or Champion Intra-Team Duel.

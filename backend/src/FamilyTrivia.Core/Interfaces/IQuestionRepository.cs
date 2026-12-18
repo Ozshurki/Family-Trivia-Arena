@@ -13,4 +13,11 @@ public interface IQuestionRepository
         AgeGroupType ageGroup,
         QuestionType? type = null,
         CancellationToken cancellationToken = default);
+
+    Task<Question?> GetRandomAsync(
+        AgeGroupType ageGroup,
+        QuestionType? type,
+        IReadOnlyCollection<Guid>? excludeQuestionIds,
+        CancellationToken cancellationToken = default) =>
+        GetRandomAsync(ageGroup, type, cancellationToken);
 }

@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type {
   MonsterAbilityType,
@@ -15,6 +14,7 @@ import { AudioService } from '../../core/services/audio.service';
 import { GameApiService } from '../../core/services/game-api.service';
 import { RoomStoreService } from '../../core/services/room-store.service';
 import { SupabaseRealtimeService } from '../../core/services/supabase-realtime.service';
+import { GameResultBannerComponent } from '../../shared/components/game-result-banner/game-result-banner.component';
 import { QuestionCardComponent } from '../../shared/components/question-card/question-card.component';
 
 interface PotionOption {
@@ -45,7 +45,7 @@ const DUEL_RUNES: readonly DuelRune[] = [
 
 @Component({
   selector: 'app-monster-arena',
-  imports: [QuestionCardComponent, RouterLink],
+  imports: [GameResultBannerComponent, QuestionCardComponent],
   template: `
     <div class="space-y-4">
       <!-- Monsters Arena Cards -->
@@ -137,21 +137,14 @@ const DUEL_RUNES: readonly DuelRune[] = [
 
       <!-- Finished Banner -->
       @if (roomStore.room()?.status === 'finished') {
-        <section class="bg-[#171f33] border-2 border-[#4edea3] rounded-3xl p-6 text-center space-y-3 shadow-2xl">
-          <div class="text-4xl">🏆</div>
-          <h2 class="text-2xl font-extrabold text-white">קרב המפלצות הוכרע!</h2>
-          @if (winningTeam(); as winner) {
-            <p class="text-base font-bold text-[#4edea3]">
-              המנצחת: {{ winner.name }} ({{ winner.score }} נקודות)
-            </p>
-          }
-          <a
-            routerLink="/"
-            class="inline-flex min-h-[56px] px-6 rounded-2xl bg-[#38bdf8] text-[#00354a] font-extrabold items-center justify-center"
-          >
-            משחק חדש
-          </a>
-        </section>
+        <app-game-result-banner
+          [myTeamId]="roomStore.currentPlayer()?.teamId ?? null"
+          [winnerTeamId]="winningTeam()?.id ?? null"
+          [winnerTeamName]="winningTeam()?.name ?? ''"
+          [winnerEmoji]="'🐉'"
+          [winnerScore]="winningTeam()?.score ?? 0"
+          [headline]="'קרב המפלצות הוכרע!'"
+        />
       } @else if (roomStore.room()?.status === 'duel') {
         <!-- Memory & Agility Duel Arena -->
         <section

@@ -134,6 +134,29 @@ const AGE_GROUP_OPTIONS: readonly AgeGroupOption[] = [
                 />
               </label>
             }
+
+            @if (selectedMode() === 'memory') {
+              <div class="mt-2 p-3.5 rounded-2xl bg-[#131b2e] border border-[#38bdf8]/40 space-y-2">
+                <span class="block text-xs font-bold text-[#8ed5ff]">גודל לוח הזיכרון</span>
+                <div class="grid grid-cols-3 gap-2">
+                  @for (opt of memoryGridOptions; track opt.size) {
+                    <button
+                      type="button"
+                      (click)="memoryGridSize.set(opt.size)"
+                      class="min-h-[48px] rounded-xl border text-xs font-extrabold transition-all"
+                      [class.bg-[#38bdf8]]="memoryGridSize() === opt.size"
+                      [class.border-[#38bdf8]]="memoryGridSize() === opt.size"
+                      [class.text-[#00354a]]="memoryGridSize() === opt.size"
+                      [class.bg-[#0b1326]]="memoryGridSize() !== opt.size"
+                      [class.border-[#2d3449]]="memoryGridSize() !== opt.size"
+                      [class.text-[#dae2fd]]="memoryGridSize() !== opt.size"
+                    >
+                      {{ opt.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
           </div>
         }
 
@@ -244,6 +267,12 @@ export class QuickJoinComponent {
   protected readonly selectedAgeGroup = signal<AgeGroupType>('kids');
   protected readonly selectedMode = signal<GameModeType>('territories');
   protected readonly enableAgeCaptureChallenges = signal(false);
+  protected readonly memoryGridSize = signal(24);
+  protected readonly memoryGridOptions = [
+    { size: 16, label: '4×4 (16 קלפים)' },
+    { size: 24, label: '4×6 (24 קלפים)' },
+    { size: 36, label: '6×6 (36 קלפים)' }
+  ];
 
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -308,7 +337,8 @@ export class QuickJoinComponent {
             hostAgeGroup: this.selectedAgeGroup(),
             hostAuthUserId: authUserId,
             enableAgeCaptureChallenges:
-              this.selectedMode() === 'map_race' ? this.enableAgeCaptureChallenges() : false
+              this.selectedMode() === 'map_race' ? this.enableAgeCaptureChallenges() : false,
+            memoryGridSize: this.selectedMode() === 'memory' ? this.memoryGridSize() : 24
           })
         );
         this.roomStore.setCurrentPlayerId(response.hostPlayerId);
