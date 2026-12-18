@@ -24,8 +24,17 @@ internal static class SupabaseHttpHelpers
         {
             client.DefaultRequestHeaders.Remove("apikey");
             client.DefaultRequestHeaders.Add("apikey", options.ServiceRoleKey);
-            client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", options.ServiceRoleKey);
+
+            // Supabase sb_secret_* keys are not JWTs and must only be sent via the apikey header.
+            if (options.ServiceRoleKey.StartsWith("sb_secret_", StringComparison.Ordinal))
+            {
+                client.DefaultRequestHeaders.Authorization = null;
+            }
+            else
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", options.ServiceRoleKey);
+            }
         }
     }
 
