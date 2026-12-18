@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "family-trivia-arena",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/family-trivia-arena/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
